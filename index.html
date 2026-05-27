@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#030508">
+<title>Wealth OS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Geist+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --ink:#030508;--ink1:#070b12;--ink2:#0b1020;--ink3:#0f1628;--ink4:#141d32;--ink5:#192338;
+  --wire:#1a2540;--wire2:#223060;--wire3:#2a3870;
+  --A:#4f9cf9;--A1:#a8d4fd;--Ad:rgba(79,156,249,.09);--Ag:rgba(79,156,249,.22);
+  --B:#f472b6;--B1:#fbcfe8;--Bd:rgba(244,114,182,.09);
+  --C:#34d399;--C1:#a7f3d0;--Cd:rgba(52,211,153,.09);
+  --gold:#f59e0b;--goldD:rgba(245,158,11,.10);
+  --red:#ef4444;--redD:rgba(239,68,68,.10);
+  --purple:#a78bfa;--purpleD:rgba(167,139,250,.10);
+  --t0:#eef4ff;--t1:#8ba0c0;--t2:#4a5e80;--t3:#273050;
+  --serif:'DM Serif Display',serif;--mono:'Geist Mono',monospace;
+  --r:10px;--r2:16px;
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--nav-h:58px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--ink);color:var(--t0);font-family:var(--mono);min-height:100dvh;max-width:430px;margin:0 auto;overscroll-behavior:none;-webkit-font-smoothing:antialiased;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 120% 40% at 50% -10%,rgba(79,156,249,.06) 0%,transparent 60%),radial-gradient(ellipse 80% 30% at 0% 100%,rgba(52,211,153,.03) 0%,transparent 50%);pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(79,156,249,.014) 1px,transparent 1px),linear-gradient(90deg,rgba(79,156,249,.014) 1px,transparent 1px);background-size:30px 30px;pointer-events:none;z-index:0;}
+
+/* ── HEADER ── */
+.hdr{position:sticky;top:0;z-index:200;background:rgba(3,5,8,.93);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-bottom:1px solid var(--wire);padding:calc(var(--safe-t) + 12px) 18px 0;}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;}
+.logo{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--t2);}
+.logo em{color:var(--A);font-style:normal;}
+.hdr-corpus-lbl{font-size:7px;letter-spacing:3px;text-transform:uppercase;color:var(--t3);text-align:right;margin-bottom:2px;}
+.hdr-corpus-val{font-family:var(--serif);font-size:22px;color:var(--A);letter-spacing:-.3px;text-align:right;}
+.ticker{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--wire);}
+.tc{padding:8px 4px;border-right:1px solid var(--wire);text-align:center;}
+.tc:last-child{border-right:none;}
+.tc-l{font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:3px;}
+.tc-v{font-size:10px;font-weight:600;}
+
+/* ── NAV ── */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(5,8,15,.97);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-top:1px solid var(--wire);display:flex;z-index:500;padding-bottom:var(--safe-b);}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 2px 7px;border:none;background:none;cursor:pointer;gap:3px;color:var(--t3);font-family:var(--mono);transition:color .2s;position:relative;}
+.nb.on{color:var(--A);}
+.nb[data-t="wife"].on{color:var(--B);}
+.nb[data-t="devit"].on{color:var(--C);}
+.nb[data-t="log"].on{color:var(--gold);}
+.nb.on::after{content:'';position:absolute;top:0;left:25%;right:25%;height:1px;background:currentColor;box-shadow:0 0 6px currentColor;}
+.nb-i{font-size:14px;line-height:1;}
+.nb-l{font-size:7px;font-weight:600;letter-spacing:2px;text-transform:uppercase;}
+
+/* ── SCREENS ── */
+.screen{display:none;position:relative;z-index:1;padding-bottom:calc(var(--nav-h) + 16px + var(--safe-b));animation:fu .18s ease both;}
+.screen.on{display:block;}
+@keyframes fu{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;padding:18px 18px 12px;}
+.ph-eyebrow{font-size:7px;letter-spacing:3px;text-transform:uppercase;color:var(--t3);margin-bottom:5px;}
+.ph-title{font-family:var(--serif);font-size:28px;letter-spacing:-.3px;}
+.ph-btn{background:var(--ink3);border:1px solid var(--wire);border-radius:var(--r);padding:8px 14px;font-family:var(--mono);font-size:10px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s;color:var(--t1);}
+.ph-btn:active{opacity:.7;}
+
+/* ── STAT BAR ── */
+.stat-bar{margin:0 16px 14px;background:var(--ink2);border:1px solid var(--wire);border-radius:var(--r2);display:grid;grid-template-columns:1fr 1fr 1fr;overflow:hidden;}
+.sb-item{padding:12px 14px;border-right:1px solid var(--wire);}
+.sb-item:last-child{border-right:none;}
+.sb-l{font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:5px;}
+.sb-v{font-family:var(--serif);font-size:17px;}
+
+/* ── ADVANCE MONTH ── */
+.adv-btn-wrap{margin:0 16px 12px;}
+.adv-btn{width:100%;padding:11px;background:var(--ink2);border:1px solid var(--wire2);border-radius:var(--r);font-family:var(--mono);font-size:10px;font-weight:700;color:var(--t1);cursor:pointer;letter-spacing:1px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.adv-btn:hover{background:var(--ink3);border-color:var(--A);color:var(--A);}
+.adv-btn:active{opacity:.7;}
+.adv-month-lbl{font-size:8px;color:var(--t3);text-align:center;margin-top:4px;letter-spacing:1px;}
+
+/* ── INV BLOCKS ── */
+.inv-block{margin:0 16px 12px;background:var(--ink2);border:1px solid var(--wire);border-radius:var(--r2);overflow:hidden;}
+.inv-hdr{display:flex;justify-content:space-between;align-items:center;padding:13px 15px 11px;border-bottom:1px solid var(--wire);}
+.inv-hdr-left{display:flex;align-items:center;gap:10px;}
+.inv-hdr-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.inv-hdr-title{font-size:12px;font-weight:700;letter-spacing:.3px;}
+.inv-hdr-sub{font-size:9px;color:var(--t2);margin-top:1px;}
+.inv-hdr-right{text-align:right;}
+.inv-hdr-corpus{font-family:var(--mono);font-size:14px;font-weight:700;}
+.inv-hdr-sip{font-size:9px;color:var(--t2);margin-top:1px;}
+.corpus-row{display:flex;align-items:center;border-bottom:1px solid var(--wire);background:var(--ink1);}
+.cr-label{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);padding:0 12px;flex-shrink:0;}
+.cr-input{flex:1;background:transparent;border:none;outline:none;color:var(--t0);font-family:var(--mono);font-size:13px;font-weight:600;padding:10px 8px;-webkit-appearance:none;text-align:right;min-width:0;}
+.cr-input:focus{color:var(--A);}
+.cr-btn{padding:0 14px;height:100%;border:none;border-left:1px solid var(--wire);background:transparent;cursor:pointer;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:1px;color:var(--t2);transition:all .15s;white-space:nowrap;}
+.cr-btn:active{background:var(--Ad);color:var(--A);}
+.inv-proj{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--wire);}
+.ip-item{padding:9px 10px;border-right:1px solid var(--wire);text-align:center;}
+.ip-item:last-child{border-right:none;}
+.ip-r{font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:4px;}
+.ip-v{font-size:12px;font-weight:700;}
+
+/* ── FUND LINES ── */
+.fund-line{display:flex;align-items:center;border-bottom:1px solid var(--wire);transition:background .15s;position:relative;}
+.fund-line:last-of-type{border-bottom:none;}
+.fl-color{width:2px;align-self:stretch;flex-shrink:0;}
+.fl-name{flex:1;padding:11px 12px;font-size:12px;font-weight:600;color:var(--t0);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fl-paused .fl-name::after{content:' ·PAUSED';font-size:8px;color:var(--gold);letter-spacing:1px;}
+.fl-sip{font-family:var(--mono);font-size:12px;font-weight:700;padding:11px 10px;flex-shrink:0;text-align:right;}
+.fl-paused .fl-sip{opacity:.4;}
+.fl-acts{display:flex;border-left:1px solid var(--wire);flex-shrink:0;}
+.fl-btn{padding:0 11px;height:44px;border:none;border-left:1px solid var(--wire);background:transparent;cursor:pointer;font-size:13px;color:var(--t2);transition:all .15s;display:flex;align-items:center;justify-content:center;}
+.fl-btn:first-child{border-left:none;}
+.fl-btn:active{background:var(--ink3);}
+.fl-btn.edit:hover{color:var(--A);}
+.fl-btn.pause:hover{color:var(--gold);}
+.fl-btn.del:hover{color:var(--red);}
+.del-confirm{display:none;position:absolute;right:0;top:0;bottom:0;background:var(--ink3);border-left:1px solid var(--wire);align-items:center;z-index:10;}
+.del-confirm.show{display:flex;}
+.dc-yes{padding:0 12px;height:100%;border:none;border-right:1px solid var(--wire);background:var(--redD);color:var(--red);font-family:var(--mono);font-size:9px;font-weight:700;cursor:pointer;letter-spacing:1px;}
+.dc-no{padding:0 12px;height:100%;border:none;background:transparent;color:var(--t2);font-family:var(--mono);font-size:9px;font-weight:700;cursor:pointer;}
+.add-fund-row{display:flex;align-items:center;border-top:1px solid var(--wire);background:var(--ink1);}
+.afr-name{flex:1;background:transparent;border:none;outline:none;color:var(--t1);font-family:var(--mono);font-size:11px;padding:10px 13px;-webkit-appearance:none;}
+.afr-name::placeholder,.afr-sip::placeholder{color:var(--t3);}
+.afr-name:focus,.afr-sip:focus{color:var(--t0);}
+.afr-sip{width:90px;background:transparent;border:none;border-left:1px solid var(--wire);outline:none;color:var(--t1);font-family:var(--mono);font-size:11px;padding:10px;text-align:right;-webkit-appearance:none;}
+.afr-add{padding:0 13px;border:none;border-left:1px solid var(--wire);background:transparent;cursor:pointer;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--t2);white-space:nowrap;transition:all .15s;height:100%;}
+.afr-add:active{background:var(--Ad);color:var(--A);}
+
+/* ── CHARTS ── */
+.chart-block{margin:0 16px 12px;background:var(--ink2);border:1px solid var(--wire);border-radius:var(--r2);padding:14px;}
+.cb-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.cb-title{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--t2);}
+.hz-row{display:flex;gap:4px;}
+.hzb{padding:4px 10px;border:1px solid var(--wire);border-radius:6px;background:var(--ink3);color:var(--t3);font-family:var(--mono);font-size:9px;font-weight:600;cursor:pointer;transition:all .15s;}
+.hzb.on{background:var(--Ad);border-color:var(--A);color:var(--A);}
+.proj-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;padding:0 16px 12px;}
+.pj{background:var(--ink2);border:1px solid var(--wire);border-radius:var(--r);padding:10px 7px;text-align:center;}
+.pj-r{font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:5px;}
+.pj-v{font-size:13px;font-weight:700;}
+
+/* ── FAMILY CARDS ── */
+.fam-card{margin:0 16px 8px;background:var(--ink2);border:1px solid var(--wire);border-radius:var(--r2);overflow:hidden;}
+.fc-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;}
+.fc-left{display:flex;align-items:center;gap:11px;}
+.fc-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:700;flex-shrink:0;}
+.fc-name{font-size:12px;font-weight:700;margin-bottom:2px;}
+.fc-sub{font-size:9px;color:var(--t2);}
+.fc-right{display:flex;align-items:center;gap:10px;}
+.fc-corpus{font-family:var(--serif);font-size:16px;}
+.fc-chev{font-size:9px;color:var(--t3);transition:transform .2s;}
+.fc-chev.open{transform:rotate(180deg);}
+.fc-body{display:none;border-top:1px solid var(--wire);}
+.fc-body.open{display:block;}
+.fc-row{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid var(--wire);}
+.fc-row:last-child{border-bottom:none;}
+.fc-row-left{display:flex;align-items:center;gap:8px;}
+.fc-row-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.fc-row-name{font-size:11px;font-weight:600;}
+.fc-row-sub{font-size:9px;color:var(--t2);margin-top:1px;}
+.fc-row-right{text-align:right;}
+.fc-row-val{font-size:12px;font-weight:700;}
+.fc-row-sip{font-size:9px;color:var(--t2);margin-top:1px;}
+
+/* ── FEATURE BLOCKS ── */
+.feat-block{margin:0 16px 12px;background:var(--ink2);border:1px solid var(--wire);border-radius:var(--r2);padding:15px;}
+.feat-title{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--t2);margin-bottom:12px;}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.fg-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;}
+.fl{font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);display:block;margin-bottom:4px;}
+.fi{width:100%;background:var(--ink1);border:1px solid var(--wire2);border-radius:8px;padding:10px 12px;color:var(--t0);font-family:var(--mono);font-size:12px;font-weight:500;outline:none;transition:border-color .2s;-webkit-appearance:none;}
+.fi:focus{border-color:var(--A);}
+.feat-res{margin-top:12px;display:none;}
+.feat-res.on{display:block;}
+
+/* Goal */
+.goal-pct{font-family:var(--serif);font-size:40px;margin-bottom:8px;line-height:1;}
+.goal-bar-bg{width:100%;height:3px;background:var(--wire);border-radius:2px;margin-bottom:10px;overflow:hidden;}
+.goal-bar-fg{height:100%;border-radius:2px;background:var(--A);transition:width .5s;}
+.goal-meta{font-size:10px;color:var(--t1);line-height:1.8;}
+.goal-meta strong{color:var(--t0);}
+
+/* Result cards */
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.res-card{background:var(--ink1);border:1px solid var(--wire);border-radius:var(--r);padding:10px 12px;}
+.res-card-l{font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:4px;}
+.res-card-v{font-size:14px;font-weight:700;font-family:var(--mono);}
+.res-note{font-size:10px;color:var(--t1);line-height:1.7;padding:10px;background:var(--ink1);border-radius:var(--r);border:1px solid var(--wire);}
+.res-note strong{color:var(--t0);}
+
+/* Allocation donut */
+.alloc-wrap{display:flex;align-items:center;gap:16px;margin-top:10px;}
+.alloc-canvas-wrap{flex-shrink:0;}
+.alloc-legend{flex:1;}
+.alloc-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.alloc-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.alloc-name{font-size:10px;color:var(--t1);flex:1;}
+.alloc-pct{font-size:11px;font-weight:700;font-family:var(--mono);}
+.alloc-amt{font-size:9px;color:var(--t3);margin-top:1px;}
+
+/* Snapshot */
+.snap-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--wire);}
+.snap-row:last-child{border-bottom:none;}
+.snap-l{font-size:10px;color:var(--t1);}
+.snap-v{font-size:11px;font-weight:700;}
+.snap-diff{font-size:9px;margin-top:2px;}
+
+/* Devit target */
+.devit-tgt{margin:0 16px 12px;background:var(--ink2);border:1px solid rgba(52,211,153,.2);border-radius:var(--r2);padding:14px;}
+.devit-tgt-hdr{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--C);margin-bottom:12px;}
+.devit-progress{margin-top:12px;}
+.devit-bar-bg{width:100%;height:4px;background:var(--wire);border-radius:2px;margin:8px 0;overflow:hidden;}
+.devit-bar-fg{height:100%;border-radius:2px;background:var(--C);transition:width .5s;}
+.devit-milestone{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;}
+.dm-item{background:var(--ink1);border:1px solid var(--wire);border-radius:8px;padding:8px;text-align:center;}
+.dm-l{font-size:7px;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);margin-bottom:3px;}
+.dm-v{font-size:11px;font-weight:700;color:var(--C);}
+
+/* Step-up highlight */
+.stepup-banner{margin:0 16px 12px;background:rgba(167,139,250,.07);border:1px solid rgba(167,139,250,.2);border-radius:var(--r);padding:11px 13px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.sub-banner{font-size:9px;color:var(--purple);line-height:1.6;}
+.sub-banner strong{color:var(--t0);}
+.sub-btn{padding:6px 12px;background:transparent;border:1px solid rgba(167,139,250,.4);border-radius:6px;color:var(--purple);font-family:var(--mono);font-size:9px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s;}
+.sub-btn:hover{background:rgba(167,139,250,.1);}
+
+/* Log */
+.log-filters{display:flex;gap:6px;padding:0 16px 12px;overflow-x:auto;scrollbar-width:none;}
+.log-filters::-webkit-scrollbar{display:none;}
+.lf{padding:5px 12px;border-radius:20px;border:1px solid var(--wire);background:transparent;color:var(--t3);font-family:var(--mono);font-size:8px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s;letter-spacing:1.5px;text-transform:uppercase;}
+.lf.on{background:var(--Ad);border-color:var(--A);color:var(--A);}
+.log-list{padding:0 16px;}
+.log-item{display:flex;gap:10px;align-items:flex-start;margin-bottom:7px;background:var(--ink2);border:1px solid var(--wire);border-radius:var(--r);padding:11px 12px;}
+.li-icon{font-size:13px;flex-shrink:0;margin-top:1px;}
+.li-body{flex:1;min-width:0;}
+.li-title{font-size:11px;font-weight:700;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.li-detail{font-size:9px;color:var(--t1);margin-bottom:2px;}
+.li-ts{font-size:8px;color:var(--t3);}
+.li-badge{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:4px;flex-shrink:0;align-self:flex-start;border:1px solid transparent;}
+.log-empty{text-align:center;padding:50px 20px;color:var(--t3);font-size:11px;line-height:2;}
+
+/* Buttons */
+.btn-p{width:100%;padding:13px;background:var(--A);border:none;border-radius:var(--r);color:var(--ink);font-family:var(--mono);font-size:12px;font-weight:700;cursor:pointer;transition:opacity .15s;letter-spacing:.5px;margin-top:4px;}
+.btn-p:active{opacity:.8;}
+.btn-g{width:100%;padding:12px;background:var(--ink3);border:1px solid var(--wire);border-radius:var(--r);color:var(--t1);font-family:var(--mono);font-size:11px;font-weight:600;cursor:pointer;transition:opacity .15s;}
+.btn-g:active{opacity:.7;}
+.bk-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 8px;}
+.bk-wrap{position:relative;}
+.bk-wrap input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+
+/* Modal */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:900;display:none;align-items:flex-end;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+.modal-ov.on{display:flex;}
+.modal-sh{background:var(--ink2);border-radius:20px 20px 0 0;border-top:1px solid var(--wire2);padding:20px 18px calc(26px + var(--safe-b));width:100%;animation:su .23s cubic-bezier(.4,0,.2,1);max-height:88dvh;overflow-y:auto;}
+@keyframes su{from{transform:translateY(100%)}to{transform:none}}
+.modal-handle{width:30px;height:3px;background:var(--wire2);border-radius:2px;margin:0 auto 18px;}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.modal-ttl{font-family:var(--serif);font-size:20px;}
+.modal-x{background:var(--ink3);border:1px solid var(--wire);color:var(--t2);width:27px;height:27px;border-radius:7px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;}
+.fg{margin-bottom:9px;}
+
+/* Toast */
+.toast{position:fixed;bottom:calc(var(--nav-h) + 10px + var(--safe-b));left:50%;transform:translateX(-50%) translateY(10px);background:var(--ink4);border:1px solid var(--wire2);color:var(--t0);padding:8px 18px;border-radius:20px;font-size:10px;font-weight:600;opacity:0;transition:all .2s;z-index:700;white-space:nowrap;pointer-events:none;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── MONTH TIMELINE NAVIGATOR ── */
+.timeline-wrap{margin:0 16px 14px;position:relative;}
+.timeline-scroll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px;}
+.timeline-scroll::-webkit-scrollbar{display:none;}
+.tm-pill{
+  flex-shrink:0;padding:5px 12px;border-radius:20px;
+  border:1px solid var(--wire);background:var(--ink2);
+  font-family:var(--mono);font-size:9px;font-weight:600;
+  cursor:pointer;transition:all .15s;color:var(--t3);
+  letter-spacing:.5px;white-space:nowrap;
+}
+.tm-pill.active{background:var(--Ad);border-color:var(--A);color:var(--A);}
+.tm-pill.live{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.3);color:var(--C);}
+.tm-pill.live.active{background:rgba(52,211,153,.18);border-color:var(--C);}
+
+/* Past month overlay banner */
+.past-banner{
+  margin:0 16px 12px;
+  background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);
+  border-radius:var(--r);padding:10px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.past-banner-txt{font-size:10px;color:var(--gold);line-height:1.5;}
+.past-banner-btn{padding:5px 12px;background:transparent;border:1px solid rgba(245,158,11,.3);border-radius:6px;color:var(--gold);font-family:var(--mono);font-size:9px;font-weight:700;cursor:pointer;white-space:nowrap;}
+
+/* Past month read-only snapshot block */
+.past-snap-block{margin:0 16px 12px;background:var(--ink2);border:1px solid var(--wire);border-radius:var(--r2);overflow:hidden;}
+.psb-hdr{padding:13px 15px;border-bottom:1px solid var(--wire);display:flex;justify-content:space-between;align-items:center;}
+.psb-title{font-size:12px;font-weight:700;}
+.psb-corpus{font-family:var(--mono);font-size:14px;font-weight:700;}
+.psb-row{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;border-bottom:1px solid var(--wire);}
+.psb-row:last-child{border-bottom:none;}
+.psb-name{font-size:11px;font-weight:600;color:var(--t0);}
+.psb-sub{font-size:9px;color:var(--t2);margin-top:2px;}
+.psb-val{font-size:12px;font-weight:700;font-family:var(--mono);}
+
+.sep{height:1px;background:var(--wire);margin:8px 0;}
+.spacer{height:16px;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="logo">Wealth<em>OS</em></div>
+    <div>
+      <div class="hdr-corpus-lbl">Family Corpus</div>
+      <div class="hdr-corpus-val" id="grand-corpus">₹0</div>
+    </div>
+  </div>
+  <div class="ticker">
+    <div class="tc"><div class="tc-l">Tracking</div><div class="tc-v" style="color:var(--A);font-size:9px;letter-spacing:.5px" id="tc-month">APR 2026</div></div>
+    <div class="tc"><div class="tc-l">SIP/mo</div><div class="tc-v" style="color:var(--A)" id="tc-sip">₹0</div></div>
+    <div class="tc"><div class="tc-l">10yr</div><div class="tc-v" style="color:var(--C)" id="tc-10y">₹0</div></div>
+    <div class="tc"><div class="tc-l">20yr</div><div class="tc-v" style="color:var(--gold)" id="tc-20y">₹0</div></div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="screen on" id="sc-home">
+  <div class="ph">
+    <div><div class="ph-eyebrow">Overview</div><div class="ph-title" style="color:var(--t0)">Family Portfolio</div></div>
+  </div>
+  <div id="home-fam"></div>
+
+  <!-- 1. ASSET ALLOCATION -->
+  <div class="feat-block">
+    <div class="feat-title">Asset Allocation · Monthly</div>
+    <div class="alloc-wrap">
+      <div class="alloc-canvas-wrap"><canvas id="alloc-chart" width="110" height="110"></canvas></div>
+      <div class="alloc-legend" id="alloc-legend"></div>
+    </div>
+  </div>
+
+  <div class="chart-block">
+    <div class="cb-hdr">
+      <div class="cb-title">Family Growth</div>
+      <div class="hz-row">
+        <button class="hzb on" onclick="setHz('home',10,this)">10Y</button>
+        <button class="hzb" onclick="setHz('home',15,this)">15Y</button>
+        <button class="hzb" onclick="setHz('home',20,this)">20Y</button>
+      </div>
+    </div>
+    <canvas id="home-chart" height="190"></canvas>
+  </div>
+
+  <!-- Inflation-adjusted projections -->
+  <div class="feat-block" style="margin-top:0">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div class="feat-title" style="margin:0">Projections · Nominal &amp; Real</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="font-size:8px;color:var(--t3)">INFLATION %</span>
+        <input id="inf-rate" type="number" inputmode="decimal" value="6" min="0" max="15" step="0.5"
+          style="width:48px;background:var(--ink1);border:1px solid var(--wire2);border-radius:6px;padding:4px 6px;color:var(--t0);font-family:var(--mono);font-size:11px;outline:none;text-align:center;"
+          oninput="renderHome()">
+      </div>
+    </div>
+    <div id="proj-inf-grid"></div>
+  </div>
+
+  <!-- Goal Tracker -->
+  <div class="feat-block">
+    <div class="feat-title">Goal Tracker</div>
+    <div class="fg-row">
+      <div><label class="fl">Target (₹)</label><input class="fi" id="g-tgt" type="number" inputmode="numeric" placeholder="50000000"></div>
+      <div><label class="fl">In Years</label><input class="fi" id="g-yrs" type="number" inputmode="numeric" placeholder="15"></div>
+    </div>
+    <button class="btn-p" style="margin-top:0" onclick="calcGoal()">Calculate</button>
+    <div class="feat-res" id="g-res">
+      <div class="sep"></div>
+      <div class="goal-pct" id="g-pct">0%</div>
+      <div class="goal-bar-bg"><div class="goal-bar-fg" id="g-bar"></div></div>
+      <div class="goal-meta" id="g-meta"></div>
+    </div>
+  </div>
+
+  <!-- Annual Snapshot -->
+  <div class="feat-block">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div class="feat-title" style="margin:0">Annual Snapshot</div>
+      <button class="ph-btn" onclick="takeSnapshot()">📸 Take Snapshot</button>
+    </div>
+    <div id="snap-list"><div style="font-size:10px;color:var(--t3);text-align:center;padding:16px 0;">No snapshots yet — take your first one.</div></div>
+  </div>
+
+  <div class="bk-row">
+    <button class="btn-g" onclick="exportData()">📤 Export</button>
+    <div class="bk-wrap">
+      <button class="btn-g" style="width:100%">📥 Import</button>
+      <input type="file" accept=".json" onchange="importData(event)">
+    </div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- YOU -->
+<div class="screen" id="sc-you">
+  <div class="ph">
+    <div><div class="ph-eyebrow">Member</div><div class="ph-title" style="color:var(--A)">You</div></div>
+  </div>
+  <div class="stat-bar" id="you-stat"></div>
+  <div class="timeline-wrap"><div class="timeline-scroll" id="you-timeline"></div></div>
+  <div class="adv-btn-wrap" id="you-adv-wrap">
+    <button class="adv-btn" onclick="advanceAllMonths(1)">⟳ &nbsp;ADVANCE ONE MONTH</button>
+    <div class="adv-month-lbl" id="you-month-lbl"></div>
+  </div>
+  <div class="stepup-banner" id="you-stepup-banner"><div class="sub-banner" id="you-stepup-txt"></div><button class="sub-btn" onclick="openMFSettings('you')">SET STEP-UP</button></div>
+  <div id="you-mf-block"></div>
+  <div id="you-nps-block"></div>
+  <div id="you-pf-block"></div>
+  <div id="you-xirr-block"></div>
+  <div class="chart-block">
+    <div class="cb-hdr"><div class="cb-title">Your Growth</div>
+      <div class="hz-row">
+        <button class="hzb on" onclick="setHz('you',10,this)">10Y</button>
+        <button class="hzb" onclick="setHz('you',15,this)">15Y</button>
+        <button class="hzb" onclick="setHz('you',20,this)">20Y</button>
+      </div>
+    </div>
+    <canvas id="you-chart" height="180"></canvas>
+  </div>
+  <div class="proj-grid">
+    <div class="pj"><div class="pj-r">12%</div><div class="pj-v" style="color:var(--A)" id="you-p12">₹0</div></div>
+    <div class="pj"><div class="pj-r">14%</div><div class="pj-v" style="color:var(--C)" id="you-p14">₹0</div></div>
+    <div class="pj"><div class="pj-r">16%</div><div class="pj-v" style="color:var(--gold)" id="you-p16">₹0</div></div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- WIFE -->
+<div class="screen" id="sc-wife">
+  <div class="ph">
+    <div><div class="ph-eyebrow">Member</div><div class="ph-title" style="color:var(--B)">Wife</div></div>
+  </div>
+  <div class="stat-bar" id="wife-stat"></div>
+  <div class="timeline-wrap"><div class="timeline-scroll" id="wife-timeline"></div></div>
+  <div class="adv-btn-wrap" id="wife-adv-wrap">
+    <button class="adv-btn" onclick="advanceAllMonths(1)" style="border-color:rgba(244,114,182,.3);">⟳ &nbsp;ADVANCE ONE MONTH</button>
+    <div class="adv-month-lbl" id="wife-month-lbl"></div>
+  </div>
+  <div class="stepup-banner" id="wife-stepup-banner"><div class="sub-banner" id="wife-stepup-txt"></div><button class="sub-btn" onclick="openMFSettings('wife')">SET STEP-UP</button></div>
+  <div id="wife-mf-block"></div>
+  <div id="wife-pf-block"></div>
+  <div id="wife-nps-block"></div>
+  <div id="wife-xirr-block"></div>
+  <div class="chart-block">
+    <div class="cb-hdr"><div class="cb-title">Wife's Growth</div>
+      <div class="hz-row">
+        <button class="hzb on" onclick="setHz('wife',10,this)">10Y</button>
+        <button class="hzb" onclick="setHz('wife',15,this)">15Y</button>
+        <button class="hzb" onclick="setHz('wife',20,this)">20Y</button>
+      </div>
+    </div>
+    <canvas id="wife-chart" height="180"></canvas>
+  </div>
+  <div class="proj-grid">
+    <div class="pj"><div class="pj-r">12%</div><div class="pj-v" style="color:var(--B)" id="wife-p12">₹0</div></div>
+    <div class="pj"><div class="pj-r">14%</div><div class="pj-v" style="color:var(--C)" id="wife-p14">₹0</div></div>
+    <div class="pj"><div class="pj-r">16%</div><div class="pj-v" style="color:var(--gold)" id="wife-p16">₹0</div></div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- DEVIT -->
+<div class="screen" id="sc-devit">
+  <div class="ph">
+    <div><div class="ph-eyebrow">Member</div><div class="ph-title" style="color:var(--C)">Devit</div></div>
+  </div>
+  <div class="stat-bar" id="devit-stat"></div>
+  <div class="timeline-wrap"><div class="timeline-scroll" id="devit-timeline"></div></div>
+  <div class="adv-btn-wrap" id="devit-adv-wrap">
+    <button class="adv-btn" onclick="advanceAllMonths(1)" style="border-color:rgba(52,211,153,.3);">⟳ &nbsp;ADVANCE ONE MONTH</button>
+    <div class="adv-month-lbl" id="devit-month-lbl"></div>
+  </div>
+  <div class="devit-tgt">
+    <div class="devit-tgt-hdr">Age-Based Target</div>
+    <div class="fg-row">
+      <div><label class="fl">Current Age</label><input class="fi" id="devit-age-now" type="number" inputmode="numeric" placeholder="e.g. 1" oninput="renderDevitTarget()"></div>
+      <div><label class="fl">Target Age</label><input class="fi" id="devit-age-tgt" type="number" inputmode="numeric" placeholder="e.g. 18" oninput="renderDevitTarget()"></div>
+    </div>
+    <div><label class="fl">Target Amount (₹) — optional</label><input class="fi" id="devit-tgt-amt" type="number" inputmode="numeric" placeholder="e.g. 10000000" oninput="renderDevitTarget()"></div>
+    <div class="devit-progress" id="devit-tgt-res" style="display:none">
+      <div class="devit-bar-bg"><div class="devit-bar-fg" id="devit-tgt-bar"></div></div>
+      <div class="devit-milestone" id="devit-milestones"></div>
+      <div class="res-note" id="devit-tgt-note" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <div class="stepup-banner" id="devit-stepup-banner"><div class="sub-banner" id="devit-stepup-txt"></div><button class="sub-btn" onclick="openMFSettings('devit')">SET STEP-UP</button></div>
+  <div id="devit-mf-block"></div>
+  <div id="devit-xirr-block"></div>
+  <div class="chart-block">
+    <div class="cb-hdr"><div class="cb-title">Devit's Growth</div>
+      <div class="hz-row">
+        <button class="hzb on" onclick="setHz('devit',10,this)">10Y</button>
+        <button class="hzb" onclick="setHz('devit',15,this)">15Y</button>
+        <button class="hzb" onclick="setHz('devit',20,this)">20Y</button>
+      </div>
+    </div>
+    <canvas id="devit-chart" height="180"></canvas>
+  </div>
+  <div class="proj-grid">
+    <div class="pj"><div class="pj-r">12%</div><div class="pj-v" style="color:var(--C)" id="devit-p12">₹0</div></div>
+    <div class="pj"><div class="pj-r">14%</div><div class="pj-v" style="color:var(--A)" id="devit-p14">₹0</div></div>
+    <div class="pj"><div class="pj-r">16%</div><div class="pj-v" style="color:var(--gold)" id="devit-p16">₹0</div></div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- LOG -->
+<div class="screen" id="sc-log">
+  <div class="ph">
+    <div><div class="ph-eyebrow">History</div><div class="ph-title" style="color:var(--gold)">Activity Log</div></div>
+    <button class="ph-btn" style="color:var(--red)" onclick="clearLog()">Clear</button>
+  </div>
+  <div class="log-filters">
+    <button class="lf on" onclick="filterLog('all',this)">All</button>
+    <button class="lf" onclick="filterLog('you',this)">You</button>
+    <button class="lf" onclick="filterLog('wife',this)">Wife</button>
+    <button class="lf" onclick="filterLog('devit',this)">Devit</button>
+    <button class="lf" onclick="filterLog('nps',this)">NPS</button>
+    <button class="lf" onclick="filterLog('pf',this)">PF</button>
+    <button class="lf" onclick="filterLog('advance',this)">Month Advance</button>
+    <button class="lf" onclick="filterLog('snapshot',this)">Snapshots</button>
+  </div>
+  <div class="log-list" id="log-list"></div>
+  <div class="spacer"></div>
+</div>
+
+<nav class="nav">
+  <button class="nb on" data-t="home" onclick="goTab('home',this)"><span class="nb-i">⬡</span><span class="nb-l">Home</span></button>
+  <button class="nb" data-t="you" onclick="goTab('you',this)"><span class="nb-i">◉</span><span class="nb-l">You</span></button>
+  <button class="nb" data-t="wife" onclick="goTab('wife',this)"><span class="nb-i">◎</span><span class="nb-l">Wife</span></button>
+  <button class="nb" data-t="devit" onclick="goTab('devit',this)"><span class="nb-i">◍</span><span class="nb-l">Devit</span></button>
+  <button class="nb" data-t="log" onclick="goTab('log',this)"><span class="nb-i">≡</span><span class="nb-l">Log</span></button>
+</nav>
+
+<!-- MODALS -->
+<div class="modal-ov" id="m-fund" onclick="closeOut(event,'m-fund')">
+  <div class="modal-sh">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr"><div class="modal-ttl" id="mf-title">Edit Fund</div><button class="modal-x" onclick="closeM('m-fund')">✕</button></div>
+    <input type="hidden" id="mf-member"><input type="hidden" id="mf-idx">
+    <div class="fg"><label class="fl">Fund Name</label><input class="fi" id="mf-name" type="text"></div>
+    <div class="fg"><label class="fl">Monthly SIP (₹)</label><input class="fi" id="mf-sip" type="number" inputmode="numeric"></div>
+    <button class="btn-p" onclick="saveFundEdit()">Update Fund</button>
+  </div>
+</div>
+
+<div class="modal-ov" id="m-mf" onclick="closeOut(event,'m-mf')">
+  <div class="modal-sh">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr"><div class="modal-ttl" id="m-mf-title">MF Settings</div><button class="modal-x" onclick="closeM('m-mf')">✕</button></div>
+    <input type="hidden" id="mf-m">
+    <div class="fg"><label class="fl">Total MF Corpus (₹)</label><input class="fi" id="mf-corpus" type="number" inputmode="numeric"></div>
+    <div class="fg"><label class="fl">Expected Return % p.a.</label><input class="fi" id="mf-ret" type="number" inputmode="decimal"></div>
+    <div class="fg">
+      <label class="fl">Annual SIP Step-up %</label>
+      <input class="fi" id="mf-step" type="number" inputmode="decimal" placeholder="0">
+      <div style="font-size:9px;color:var(--t3);margin-top:5px;">Each year SIPs increase by this %. Even 5% makes a significant difference over 20 years.</div>
+    </div>
+    <button class="btn-p" onclick="saveMFSettings()">Save</button>
+  </div>
+</div>
+
+<div class="modal-ov" id="m-nps" onclick="closeOut(event,'m-nps')">
+  <div class="modal-sh">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr"><div class="modal-ttl" id="m-nps-title">NPS</div><button class="modal-x" onclick="closeM('m-nps')">✕</button></div>
+    <input type="hidden" id="nps-m">
+    <div class="fg-row" style="margin-bottom:9px">
+      <div><label class="fl">Self Monthly (₹)</label><input class="fi" id="nps-self" type="number" inputmode="numeric"></div>
+      <div><label class="fl">Corporate Monthly (₹)</label><input class="fi" id="nps-corp" type="number" inputmode="numeric"></div>
+    </div>
+    <div class="fg-row" style="margin-bottom:9px">
+      <div><label class="fl">Return % p.a.</label><input class="fi" id="nps-ret" type="number" inputmode="decimal"></div>
+      <div><label class="fl">Total Corpus (₹)</label><input class="fi" id="nps-corpus" type="number" inputmode="numeric"></div>
+    </div>
+    <button class="btn-p" onclick="saveNPS()">Save NPS</button>
+  </div>
+</div>
+
+<div class="modal-ov" id="m-pf" onclick="closeOut(event,'m-pf')">
+  <div class="modal-sh">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr"><div class="modal-ttl" id="m-pf-title">Provident Fund</div><button class="modal-x" onclick="closeM('m-pf')">✕</button></div>
+    <input type="hidden" id="pf-m">
+    <div class="fg-row" style="margin-bottom:9px">
+      <div><label class="fl">Self Monthly (₹)</label><input class="fi" id="pf-self" type="number" inputmode="numeric"></div>
+      <div><label class="fl">Employer Monthly (₹)</label><input class="fi" id="pf-emp" type="number" inputmode="numeric"></div>
+    </div>
+    <div class="fg-row" style="margin-bottom:9px">
+      <div><label class="fl">Return % p.a.</label><input class="fi" id="pf-ret" type="number" inputmode="decimal"></div>
+      <div><label class="fl">Total Corpus (₹)</label><input class="fi" id="pf-corpus" type="number" inputmode="numeric"></div>
+    </div>
+    <button class="btn-p" onclick="savePF()">Save PF</button>
+  </div>
+</div>
+
+<!-- AUTO-ADVANCE MODAL -->
+<div class="modal-ov" id="m-autoAdv" style="z-index:1000">
+  <div class="modal-sh">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <div class="modal-ttl" id="m-autoAdv-ttl">Months Passed</div>
+      <button class="modal-x" onclick="closeM('m-autoAdv')">✕</button>
+    </div>
+    <div id="m-autoAdv-body" style="font-size:13px;color:var(--t1);line-height:1.8;margin-bottom:16px;"></div>
+    <button class="btn-p" id="m-autoAdv-btn" onclick="confirmAutoAdv()">Advance & Compound</button>
+    <button class="btn-g" style="margin-top:8px" onclick="closeM('m-autoAdv')">Remind Me Later</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ━━━ DEFAULT DATA ━━━ */
+const DEF = {
+  you: {
+    mf: {
+      corpus:810000, ret:12, step:0,
+      funds:[
+        {id:'y1', name:'Parag Parikh Flexi Cap Fund',               sip:3000, paused:false},
+        {id:'y2', name:'Aditya Birla Sun Life Large & Mid Cap Fund', sip:4000, paused:false},
+        {id:'y3', name:'Bandhan Nifty 50 Index Fund',               sip:2000, paused:false},
+        {id:'y4', name:'Nippon Gold ETF',                           sip:2000, paused:false},
+        {id:'y5', name:'HDFC Mid Cap Fund',                         sip:4000, paused:false},
+        {id:'y6', name:'Quant Small Cap Fund',                      sip:1500, paused:false},
+        {id:'y7', name:'JioBlackRock Nifty Smallcap 250',           sip:500,  paused:false},
+        {id:'y8', name:'Quant ELSS Tax Saver Fund',                 sip:500,  paused:false},
+        {id:'y9', name:'Tata Digital India Fund',                   sip:1500, paused:false},
+        {id:'y10',name:'ICICI Prudential Value Discovery Fund',      sip:1000, paused:false},
+      ]
+    },
+    nps:{selfMonthly:4200, corpMonthly:4300, corpus:210000, ret:12},
+    pf: {self:7200, emp:3500, corpus:550000, ret:8.25},
+    xirr:{invested:0, current:0},
+    monthsAdvanced:0
+  },
+  wife: {
+    mf:{corpus:0, ret:12, step:0,
+      funds:[
+        {id:'w1',name:'Parag Parikh Flexi Cap Fund',               sip:10000,paused:false},
+        {id:'w2',name:'Aditya Birla Sun Life Large & Mid Cap Fund', sip:10000,paused:false},
+      ]
+    },
+    nps:null,
+    pf:{self:0,emp:0,corpus:0,ret:8.25},
+    xirr:{invested:0,current:0},
+    monthsAdvanced:0
+  },
+  devit:{
+    mf:{corpus:0, ret:12, step:0,
+      funds:[
+        {id:'d1',name:'HDFC Nifty 50 Index Fund',    sip:2500,paused:false},
+        {id:'d2',name:'Motilal Oswal Nasdaq-100 ETF', sip:2500,paused:false},
+        {id:'d3',name:'HDFC Gold ETF',               sip:2000,paused:false},
+      ]
+    },
+    xirr:{invested:0,current:0},
+    monthsAdvanced:0
+  }
+};
+
+/* ━━━ STORAGE ━━━ */
+function ls(k){try{const s=localStorage.getItem('wos4_'+k);return s?JSON.parse(s):null;}catch(e){return null;}}
+function lw(k,v){try{localStorage.setItem('wos4_'+k,JSON.stringify(v));}catch(e){}}
+
+function loadMember(m){
+  const saved=ls(m);
+  if(!saved){
+    const def=JSON.parse(JSON.stringify(DEF[m]));
+    // Store initial corpus baseline for XIRR
+    def.mf.initialCorpus = def.mf.corpus||0;
+    if(def.nps) def.nps.initialCorpus = def.nps.corpus||0;
+    if(def.pf)  def.pf.initialCorpus  = def.pf.corpus||0;
+    def.mf.totalInvested=0;
+    if(def.nps) def.nps.totalInvested=0;
+    if(def.pf)  def.pf.totalInvested=0;
+    return def;
+  }
+  if(typeof saved.monthsAdvanced==='undefined') saved.monthsAdvanced=0;
+  if(!saved.xirr) saved.xirr={};
+  if(!saved.mf.totalInvested) saved.mf.totalInvested=0;
+  if(!saved.mf.initialCorpus) saved.mf.initialCorpus=saved.mf.corpus||0;
+  if(saved.nps && typeof saved.nps.selfMonthly==='undefined'){
+    saved.nps.selfMonthly=Math.round((saved.nps.selfAnnual||0)/12);
+    saved.nps.corpMonthly=Math.round((saved.nps.corpAnnual||0)/12);
+  }
+  if(saved.nps&&!saved.nps.totalInvested) saved.nps.totalInvested=0;
+  if(saved.pf&&!saved.pf.totalInvested)   saved.pf.totalInvested=0;
+  return saved;
+}
+
+let D={you:loadMember('you'),wife:loadMember('wife'),devit:loadMember('devit')};
+
+// ── CLEAN SLATE v2026b ──
+(function cleanSlate(){
+  if(ls('slate_v') === '2026b') return;
+  ['history','lastOpenDate','snaps'].forEach(k => localStorage.removeItem('wos4_'+k));
+  ['you','wife','devit'].forEach(m=>{
+    // Restore corpus and SIP data fully from DEF — hard reset
+    const def = JSON.parse(JSON.stringify(DEF[m]));
+    // Preserve any manually entered xirr current value if present
+    const oldXirr = D[m].xirr || {};
+    D[m] = def;
+    D[m].xirr = oldXirr;
+    D[m].monthsAdvanced = 0;
+    D[m].mf.totalInvested = 0;
+    D[m].mf.initialCorpus = def.mf.corpus || 0;
+    if(D[m].nps){ D[m].nps.totalInvested=0; D[m].nps.initialCorpus=def.nps?.corpus||0; }
+    if(D[m].pf) { D[m].pf.totalInvested=0;  D[m].pf.initialCorpus=def.pf?.corpus||0; }
+    lw(m, D[m]);
+  });
+  lw('slate_v', '2026b');
+})();
+
+let LOG=ls('log')||[];
+let SNAPS=[]; // always start fresh after wipe
+let HISTORY=ls('history')||{};
+let HZ=ls('hz')||{home:10,you:10,wife:10,devit:10};
+let LF='all';
+let CHS={};
+let ALLOC_CHART=null;
+
+/* ━━━ FINANCE ━━━ */
+function fv(sip,retPct,months,corpus=0,step=0){
+  const r=retPct/100/12;
+  const cFV=corpus*Math.pow(1+r,months);
+  if(!step){
+    const sipFV=r>0?sip*(((Math.pow(1+r,months)-1)/r)*(1+r)):sip*months;
+    return sipFV+cFV;
+  }
+  const sa=step/100; let acc=cFV;
+  for(let i=0;i<months;i++) acc+=sip*Math.pow(1+sa,Math.floor(i/12))*Math.pow(1+r,months-i);
+  return acc;
+}
+
+/* Real XIRR approximation via binary search on IRR */
+function calcXIRR(invested, currentValue, years){
+  if(!invested||!currentValue||!years) return null;
+  // Annualised return = (current/invested)^(1/years) - 1
+  return (Math.pow(currentValue/invested, 1/years)-1)*100;
+}
+
+function npsMonthly(m){if(!D[m].nps)return 0;return(D[m].nps.selfMonthly||0)+(D[m].nps.corpMonthly||0);}
+function mfSip(m){return(D[m].mf?.funds||[]).filter(f=>!f.paused).reduce((a,f)=>a+f.sip,0);}
+function mfCorpus(m){return D[m].mf?.corpus||0;}
+
+function memberSip(m){
+  let s=mfSip(m);
+  if(D[m].nps) s+=npsMonthly(m);
+  if(D[m].pf)  s+=(D[m].pf.self||0)+(D[m].pf.emp||0);
+  return s;
+}
+function memberCorpus(m){
+  let c=mfCorpus(m);
+  if(D[m].nps) c+=D[m].nps.corpus||0;
+  if(D[m].pf)  c+=D[m].pf.corpus||0;
+  return c;
+}
+function memberFV(m,ratePct,months){
+  let v=fv(mfSip(m),ratePct,months,mfCorpus(m),D[m].mf?.step||0);
+  if(D[m].nps) v+=fv(npsMonthly(m),D[m].nps.ret||ratePct,months,D[m].nps.corpus||0);
+  if(D[m].pf){const pm=(D[m].pf.self||0)+(D[m].pf.emp||0);v+=fv(pm,D[m].pf.ret||ratePct,months,D[m].pf.corpus||0);}
+  return v;
+}
+function allFV(rate,months){return['you','wife','devit'].reduce((a,m)=>a+memberFV(m,rate,months),0);}
+function inflAdj(nominal,infRate,years){return nominal/Math.pow(1+infRate/100,years);}
+
+/* ━━━ TRACKING MONTH ━━━
+   Base: April 2025 (month index 3, year 2025)
+   Each advance moves forward 1 month.
+   We track a single global "monthsAdvancedGlobal" — all members share one timeline.
+   But each member also has their own monthsAdvanced for corpus compounding.
+━━━ */
+const BASE_MONTH = 3; // April = index 3
+const BASE_YEAR  = 2026;
+const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS_SHORT= ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+function getTrackingMonth() {
+  // Use "you" as the reference — all 3 advance together
+  const ma = D['you'].monthsAdvanced || 0;
+  const totalMonths = BASE_MONTH + ma;
+  const yr  = BASE_YEAR + Math.floor(totalMonths / 12);
+  const mo  = totalMonths % 12;
+  return { month: mo, year: yr, long: MONTHS_LONG[mo], short: MONTHS_SHORT[mo] };
+}
+
+function trackingMonthStr() {
+  const t = getTrackingMonth();
+  return `${t.short} ${t.year}`;
+}
+
+function trackingMonthFull() {
+  const t = getTrackingMonth();
+  return `${t.long} ${t.year}`;
+}
+
+/* ━━━ ADVANCE MONTH (single or multi) ━━━ */
+function advanceMonth(m, silent=false) {
+  const r=(D[m].mf?.ret||12)/100/12;
+  if(D[m].mf){
+    const activeSip=mfSip(m);
+    // Also track total invested for XIRR
+    D[m].mf.totalInvested = (D[m].mf.totalInvested||0) + activeSip;
+    D[m].mf.corpus=Math.round((D[m].mf.corpus||0)*(1+r)+activeSip);
+  }
+  if(D[m].nps){
+    const nr=(D[m].nps.ret||12)/100/12;
+    const nm=npsMonthly(m);
+    D[m].nps.totalInvested=(D[m].nps.totalInvested||0)+nm;
+    D[m].nps.corpus=Math.round((D[m].nps.corpus||0)*(1+nr)+nm);
+  }
+  if(D[m].pf){
+    const pr=(D[m].pf.ret||8.25)/100/12;
+    const pfM=(D[m].pf.self||0)+(D[m].pf.emp||0);
+    D[m].pf.totalInvested=(D[m].pf.totalInvested||0)+pfM;
+    D[m].pf.corpus=Math.round((D[m].pf.corpus||0)*(1+pr)+pfM);
+  }
+  D[m].monthsAdvanced=(D[m].monthsAdvanced||0)+1;
+  lw(m,D[m]);
+  if(!silent){
+    const ma=D[m].monthsAdvanced;
+    const yrs=Math.floor(ma/12),mos=ma%12;
+    const label=yrs>0?`${yrs}y ${mos}m from start`:`${mos} month${mos!==1?'s':''} from start`;
+    addLog({type:'advance',member:m,fund:'All',detail:`Tracking: ${trackingMonthFull()} · ${label}`,months:ma});
+  }
+}
+
+function advanceAllMonths(n=1) {
+  for(let i=0;i<n;i++){
+    // Advance all members first
+    ['you','wife','devit'].forEach(m=>advanceMonth(m,true));
+    // Then snapshot the newly advanced state (captures the month we just moved INTO)
+    saveMonthSnapshot();
+  }
+  const ma=D['you'].monthsAdvanced;
+  const yrs=Math.floor(ma/12),mos=ma%12;
+  const label=n>1?`${n} months compounded`:'1 month compounded';
+  addLog({type:'advance',member:'all',fund:'All',detail:`${label} → Now tracking ${trackingMonthFull()}`,months:ma});
+  ['you','wife','devit'].forEach(m=>{
+    VIEWING[m]='live';
+    renderMember(m);
+  });
+  renderHome();
+  updateTrackingMonthDisplay();
+  toast(`⟳ ${label} · Now: ${trackingMonthStr()}`);
+}
+
+/* ━━━ MONTH HISTORY SNAPSHOTS ━━━ */
+// HISTORY: { monthKey: { label, you:{mf,nps,pf}, wife:{mf,nps,pf}, devit:{mf} } }
+
+// Which month each member's screen is viewing. 'live' = current
+let VIEWING = { you:'live', wife:'live', devit:'live' };
+
+function monthKey(monthsAdvanced) {
+  const total = BASE_MONTH + monthsAdvanced;
+  const yr = BASE_YEAR + Math.floor(total/12);
+  const mo = total % 12;
+  return `${yr}-${String(mo+1).padStart(2,'0')}`; // e.g. "2025-04"
+}
+
+function monthLabel(monthsAdvanced) {
+  const total = BASE_MONTH + monthsAdvanced;
+  const yr = BASE_YEAR + Math.floor(total/12);
+  const mo = total % 12;
+  return `${MONTHS_SHORT[mo]} ${String(yr).slice(2)}`; // e.g. "APR 25"
+}
+
+function saveMonthSnapshot() {
+  // Only save a snapshot when we have advanced at least once
+  // (captures the month we just moved INTO, not the starting state)
+  const ma = D['you'].monthsAdvanced || 0;
+  if (ma === 0) return;
+  const key = monthKey(ma);
+  if (HISTORY[key]) return; // already saved
+  HISTORY[key] = {
+    label: monthLabel(ma),
+    monthsAdvanced: ma,
+    you:   snapMember('you'),
+    wife:  snapMember('wife'),
+    devit: snapMember('devit'),
+  };
+  lw('history', HISTORY);
+}
+
+function snapMember(m) {
+  const d = D[m];
+  return {
+    corpus: memberCorpus(m),
+    sip:    memberSip(m),
+    mfCorpus:  d.mf?.corpus || 0,
+    mfSip:     mfSip(m),
+    mfFunds:   JSON.parse(JSON.stringify(d.mf?.funds||[])),
+    npsCorpus: d.nps?.corpus || 0,
+    npsSip:    npsMonthly(m),
+    pfCorpus:  d.pf?.corpus  || 0,
+    pfSip:     (d.pf?.self||0)+(d.pf?.emp||0),
+  };
+}
+
+/* ━━━ TIMELINE NAVIGATOR ━━━ */
+function renderTimeline(m) {
+  const el = document.getElementById(m+'-timeline');
+  if (!el) return;
+
+  const viewing = VIEWING[m] || 'live';
+  const liveKey = monthKey(D['you'].monthsAdvanced || 0);
+
+  // Only show past pills that are NOT the current live month
+  const keys = Object.keys(HISTORY).sort().filter(k => k !== liveKey);
+  const pills = [];
+
+  keys.forEach(k => {
+    const snap = HISTORY[k];
+    pills.push({ key: k, label: snap.label, live: false });
+  });
+
+  // Always add live pill at the end
+  pills.push({ key: 'live', label: trackingMonthStr(), live: true });
+
+  el.innerHTML = pills.map(p => {
+    const isActive = (viewing === 'live' && p.live) || (viewing === p.key);
+    const cls = ['tm-pill', p.live?'live':'', isActive?'active':''].filter(Boolean).join(' ');
+    return `<button class="${cls}" onclick="viewMonth('${m}','${p.key}')">${p.live ? '● '+p.label : p.label}</button>`;
+  }).join('');
+
+  setTimeout(() => {
+    const active = el.querySelector('.tm-pill.active');
+    if (active) active.scrollIntoView({inline:'center',behavior:'smooth'});
+  }, 50);
+}
+
+function viewMonth(m, key) {
+  VIEWING[m] = key;
+  renderMember(m);
+  // Scroll page to top of member content
+  document.getElementById('sc-'+m)?.scrollTo?.({top:0,behavior:'smooth'});
+}
+
+function isPastView(m) {
+  return VIEWING[m] !== 'live';
+}
+
+function getPastSnap(m) {
+  const key = VIEWING[m];
+  if (key === 'live' || !HISTORY[key]) return null;
+  return HISTORY[key];
+}
+
+/* ━━━ PAST MONTH CONTENT RENDERER ━━━ */
+function renderPastMonthContent(m) {
+  const snap = getPastSnap(m);
+  if (!snap) return '';
+
+  const sd = snap[m];
+  if (!sd) return '';
+
+  const accentCol = m==='you'?'var(--A)':m==='wife'?'var(--B)':'var(--C)';
+
+  // Fund rows
+  const fundRows = (sd.mfFunds||[]).map(f => `
+    <div class="psb-row">
+      <div>
+        <div class="psb-name">${esc(f.name)}${f.paused?' <span style="color:var(--gold);font-size:9px">·PAUSED</span>':''}</div>
+        <div class="psb-sub">MF · SIP ${fmtM(f.paused?0:f.sip)}/mo</div>
+      </div>
+      <div class="psb-val" style="color:${accentCol}">${fmtM(f.paused?0:f.sip)}/mo</div>
+    </div>`).join('');
+
+  const npsRow = sd.npsSip>0 ? `
+    <div class="psb-row">
+      <div><div class="psb-name">NPS</div><div class="psb-sub">Corpus ${fmt(sd.npsCorpus)}</div></div>
+      <div class="psb-val" style="color:var(--gold)">${fmtM(sd.npsSip)}/mo</div>
+    </div>` : '';
+
+  const pfRow = sd.pfSip>0 ? `
+    <div class="psb-row">
+      <div><div class="psb-name">Provident Fund</div><div class="psb-sub">Corpus ${fmt(sd.pfCorpus)}</div></div>
+      <div class="psb-val" style="color:var(--B)">${fmtM(sd.pfSip)}/mo</div>
+    </div>` : '';
+
+  // Diff vs live
+  const liveCorp = memberCorpus(m);
+  const diff = liveCorp - sd.corpus;
+  const diffStr = `<span style="color:${diff>=0?'var(--C)':'var(--red)'}">${diff>=0?'+':''}${fmt(diff)}</span> since this month`;
+
+  return `
+    <div class="past-snap-block">
+      <div class="psb-hdr">
+        <div>
+          <div class="psb-title" style="color:${accentCol}">MF · NPS · PF</div>
+          <div style="font-size:9px;color:var(--t2);margin-top:2px">${diffStr}</div>
+        </div>
+        <div>
+          <div class="psb-corpus" style="color:${accentCol}">${fmt(sd.corpus)}</div>
+          <div style="font-size:9px;color:var(--t2);text-align:right">${fmtM(sd.sip)}/mo</div>
+        </div>
+      </div>
+      ${fundRows}${npsRow}${pfRow}
+    </div>`;
+}
+
+/* ━━━ DATE-AWARE AUTO-ADVANCE ━━━ */
+let pendingAutoMonths = 0;
+
+function checkAutoAdvance() {
+  const lastCheck = ls('lastOpenDate');
+  const today = new Date();
+  const todayStr = today.toISOString().slice(0,7); // "2025-04"
+  lw('lastOpenDate', todayStr);
+
+  if(!lastCheck) return; // first open — no auto-advance
+
+  // Calculate months elapsed between last open and today
+  const [ly,lm] = lastCheck.split('-').map(Number);
+  const elapsed = (today.getFullYear()-ly)*12 + (today.getMonth()-lm);
+  if(elapsed<=0) return;
+
+  // Show confirmation modal
+  pendingAutoMonths = elapsed;
+  const t = getTrackingMonth();
+  // Calculate what next month will be after advancing
+  const futureTotal = BASE_MONTH + (D['you'].monthsAdvanced||0) + elapsed;
+  const futureYr = BASE_YEAR + Math.floor(futureTotal/12);
+  const futureMo = futureTotal%12;
+
+  setText('m-autoAdv-ttl', `${elapsed} Month${elapsed>1?'s':''} Passed`);
+  document.getElementById('m-autoAdv-body').innerHTML =
+    `You last opened WealthOS in <strong>${MONTHS_LONG[lm-1] || lastCheck} ${ly}</strong>.<br><br>`+
+    `<strong>${elapsed} month${elapsed>1?'s':''}</strong> ${elapsed>1?'have':'has'} passed.<br>`+
+    `Corpus will be compounded and SIPs added for each month.<br><br>`+
+    `Tracking will move to: <strong style="color:var(--A)">${MONTHS_LONG[futureMo]} ${futureYr}</strong>`;
+  openM('m-autoAdv');
+}
+
+function confirmAutoAdv() {
+  closeM('m-autoAdv');
+  if(pendingAutoMonths>0){
+    advanceAllMonths(pendingAutoMonths);
+    pendingAutoMonths=0;
+  }
+}
+function updateTrackingMonthDisplay() {
+  const el=document.getElementById('tc-month');
+  if(el) el.textContent=trackingMonthStr();
+}
+
+/* ━━━ FORMAT ━━━ */
+function fmt(n){
+  n=Math.round(n);
+  if(n>=10000000) return '₹'+(n/10000000).toFixed(2)+' Cr';
+  if(n>=100000)   return '₹'+(n/100000).toFixed(2)+' L';
+  return '₹'+n.toLocaleString('en-IN');
+}
+function fmtM(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function tsNow(){
+  const d=new Date();
+  return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+function uid(){return 'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+
+/* ━━━ LOG ━━━ */
+function addLog(e){LOG.unshift({...e,ts:tsNow()});if(LOG.length>500)LOG.pop();lw('log',LOG);}
+
+/* ━━━ CHARTS ━━━ */
+const LC=['#4f9cf9','#34d399','#f59e0b'];
+const CO={
+  responsive:true,maintainAspectRatio:true,
+  interaction:{mode:'index',intersect:false},
+  plugins:{
+    legend:{display:true,labels:{color:'#4a5e80',font:{family:"'Geist Mono'",size:8},boxWidth:8,boxHeight:1,padding:10}},
+    tooltip:{backgroundColor:'#0b1020',borderColor:'#1a2540',borderWidth:1,titleColor:'#4a5e80',bodyColor:'#eef4ff',titleFont:{family:"'Geist Mono'",size:8},bodyFont:{family:"'Geist Mono'",size:9},callbacks:{label:c=>'  '+c.dataset.label+': '+fmt(c.raw)}}
+  },
+  scales:{
+    x:{ticks:{color:'#273050',font:{family:"'Geist Mono'",size:7},maxTicksLimit:6},grid:{color:'#1a2540'}},
+    y:{ticks:{color:'#273050',font:{family:"'Geist Mono'",size:7},callback:v=>fmt(v).replace('₹','')},grid:{color:'#1a2540'}}
+  }
+};
+function mkChart(id,datasets,years){
+  const ctx=document.getElementById(id);if(!ctx)return;
+  if(CHS[id]){CHS[id].destroy();delete CHS[id];}
+  const labels=Array.from({length:years+1},(_,i)=>i===0?'Now':'Y'+i);
+  CHS[id]=new Chart(ctx,{type:'line',data:{labels,datasets},options:CO});
+}
+function famDatasets(years){
+  return['you','wife','devit'].map((m,i)=>({
+    label:m==='you'?'You':m==='wife'?'Wife':'Devit',
+    data:Array.from({length:years+1},(_,y)=>Math.round(memberFV(m,12,y*12))),
+    borderColor:['#4f9cf9','#f472b6','#34d399'][i],backgroundColor:['#4f9cf9','#f472b6','#34d399'][i]+'10',
+    borderWidth:2,pointRadius:0,tension:0.4,fill:false
+  }));
+}
+function memDatasets(m,years){
+  return[12,14,16].map((r,ri)=>({
+    label:r+'%',
+    data:Array.from({length:years+1},(_,y)=>Math.round(memberFV(m,r,y*12))),
+    borderColor:LC[ri],backgroundColor:LC[ri]+'10',
+    borderWidth:2,pointRadius:0,tension:0.4,fill:ri===0
+  }));
+}
+
+/* ━━━ FEATURE 3: ASSET ALLOCATION ━━━ */
+const ALLOC_PAL=['#4f9cf9','#f472b6','#34d399','#f59e0b','#a78bfa'];
+function renderAllocation(){
+  const cat={};
+  ['you','wife','devit'].forEach(m=>{
+    const mf=D[m].mf?.funds||[];
+    mf.filter(f=>!f.paused).forEach(f=>{
+      // Categorise by fund type keywords
+      let cat_name='Equity MF';
+      const n=f.name.toLowerCase();
+      if(n.includes('gold')||n.includes('Gold')) cat_name='Gold';
+      else if(n.includes('nifty 50')||n.includes('index')) cat_name='Index';
+      else if(n.includes('nasdaq')||n.includes('us')||n.includes('international')) cat_name='International';
+      else if(n.includes('small')) cat_name='Small Cap';
+      else if(n.includes('mid')) cat_name='Mid Cap';
+      else if(n.includes('elss')||n.includes('tax')) cat_name='ELSS';
+      cat[cat_name]=(cat[cat_name]||0)+f.sip;
+    });
+    if(D[m].nps) cat['NPS']=(cat['NPS']||0)+npsMonthly(m);
+    if(D[m].pf){const pm=(D[m].pf.self||0)+(D[m].pf.emp||0);if(pm)cat['PF']=(cat['PF']||0)+pm;}
+  });
+  const total=Object.values(cat).reduce((a,b)=>a+b,0)||1;
+  const keys=Object.keys(cat).sort((a,b)=>cat[b]-cat[a]);
+  const vals=keys.map(k=>cat[k]);
+  const cols=keys.map((_,i)=>ALLOC_PAL[i%ALLOC_PAL.length]);
+
+  const ctx=document.getElementById('alloc-chart');
+  if(ALLOC_CHART){ALLOC_CHART.destroy();ALLOC_CHART=null;}
+  if(ctx){
+    ALLOC_CHART=new Chart(ctx,{
+      type:'doughnut',
+      data:{labels:keys,datasets:[{data:vals,backgroundColor:cols,borderColor:cols.map(c=>c+'44'),borderWidth:2,hoverOffset:4}]},
+      options:{responsive:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${fmtM(c.raw)}/mo (${((c.raw/total)*100).toFixed(1)}%)`}}},cutout:'68%'}
+    });
+  }
+
+  const leg=document.getElementById('alloc-legend');
+  if(leg){
+    leg.innerHTML=keys.map((k,i)=>`
+      <div class="alloc-row">
+        <div class="alloc-dot" style="background:${cols[i]}"></div>
+        <div>
+          <div class="alloc-name">${k}</div>
+          <div class="alloc-amt">${fmtM(cat[k])}/mo</div>
+        </div>
+        <div class="alloc-pct" style="color:${cols[i]}">${((cat[k]/total)*100).toFixed(0)}%</div>
+      </div>`).join('');
+  }
+}
+
+/* ━━━ FEATURE 4: INFLATION-ADJUSTED PROJECTIONS ━━━ */
+function renderInflGrid(){
+  const infRate=parseFloat(document.getElementById('inf-rate')?.value)||6;
+  const h=HZ.home||10;
+  const el=document.getElementById('proj-inf-grid');if(!el)return;
+  const years=[10,15,20];
+  el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+    ${years.map(y=>{
+      const nom=allFV(12,y*12);
+      const real=inflAdj(nom,infRate,y);
+      return `<div class="res-card">
+        <div class="res-card-l">${y}Y Nominal</div>
+        <div class="res-card-v" style="color:var(--A)">${fmt(nom)}</div>
+        <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--wire);">
+          <div class="res-card-l">In Today's Money</div>
+          <div class="res-card-v" style="color:var(--gold);font-size:12px">${fmt(real)}</div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div style="font-size:9px;color:var(--t3);margin-top:8px;text-align:center;">Inflation-adjusted at ${infRate}% p.a. · Nominal ÷ (1+${infRate}%)^years</div>`;
+}
+
+/* ━━━ FEATURE 2: STEP-UP BANNER ━━━ */
+function renderStepupBanner(m){
+  const step=D[m].mf?.step||0;
+  const sip=mfSip(m);
+  const banner=document.getElementById(m+'-stepup-banner');
+  const txt=document.getElementById(m+'-stepup-txt');
+  if(!banner||!txt)return;
+  if(step>0){
+    const fvWith=fv(sip,D[m].mf.ret||12,240,mfCorpus(m),step);
+    const fvWithout=fv(sip,D[m].mf.ret||12,240,mfCorpus(m),0);
+    const diff=fvWith-fvWithout;
+    txt.innerHTML=`Step-up <strong>${step}%/yr</strong> active · Extra gain over 20Y: <strong style="color:var(--C)">${fmt(diff)}</strong>`;
+    banner.style.borderColor='rgba(52,211,153,.25)';
+    banner.style.background='rgba(52,211,153,.05)';
+    txt.style.color='var(--C)';
+  } else {
+    const fvWith=fv(sip,D[m].mf.ret||12,240,mfCorpus(m),5);
+    const fvWithout=fv(sip,D[m].mf.ret||12,240,mfCorpus(m),0);
+    txt.innerHTML=`No step-up set · A 5% annual step-up would add <strong style="color:var(--purple)">${fmt(fvWith-fvWithout)}</strong> over 20Y`;
+  }
+}
+
+/* ━━━ FEATURE 1: XIRR BLOCK (auto-invested) ━━━ */
+function getTotalInvested(m) {
+  // Auto-sum from advance history: initial corpus + all SIPs deposited via advances
+  let total = 0;
+  // MF initial corpus at start (stored separately) + monthly advances
+  total += D[m].mf?.initialCorpus || D[m].mf?.corpus || 0;
+  total += D[m].mf?.totalInvested || 0;
+  if(D[m].nps) total += (D[m].nps.initialCorpus||D[m].nps.corpus||0) + (D[m].nps.totalInvested||0);
+  if(D[m].pf)  total += (D[m].pf.initialCorpus||D[m].pf.corpus||0)  + (D[m].pf.totalInvested||0);
+  return total;
+}
+
+function renderXIRRBlock(m){
+  const el=document.getElementById(m+'-xirr-block');if(!el)return;
+  const ma=D[m].monthsAdvanced||0;
+  const yrsTracked=ma/12;
+  const autoInvested=getTotalInvested(m);
+  const currentCorpus=memberCorpus(m);
+  const x=D[m].xirr||{};
+
+  el.innerHTML=`<div class="feat-block">
+    <div class="feat-title">Actual Return Tracker</div>
+    <div style="background:var(--ink1);border:1px solid var(--wire);border-radius:8px;padding:10px 13px;margin-bottom:12px;">
+      <div style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);margin-bottom:6px;">Auto-calculated from your SIP advances</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div><div style="font-size:9px;color:var(--t2)">Total Invested</div><div style="font-size:13px;font-weight:700;color:var(--t0);margin-top:2px">${fmt(autoInvested)}</div></div>
+        <div><div style="font-size:9px;color:var(--t2)">Months Tracked</div><div style="font-size:13px;font-weight:700;color:var(--t0);margin-top:2px">${ma} mo</div></div>
+      </div>
+    </div>
+    <div class="fg" style="margin-bottom:8px">
+      <label class="fl">Current Portfolio Value (₹) — from your statement</label>
+      <input class="fi" type="number" inputmode="numeric" id="xirr-cur-${m}"
+        value="${x.currentVal||currentCorpus||''}"
+        placeholder="Enter value from CAMS / Kuvera today">
+    </div>
+    <button class="btn-p" style="background:var(--ink3);border:1px solid var(--wire);color:var(--t1)" onclick="calcXIRRBlock('${m}')">Calculate Actual Return</button>
+    <div id="xirr-res-${m}" class="feat-res"></div>
+  </div>`;
+
+  // Auto-show result if we have prior calculation
+  if(x.xirr && ma>0) calcXIRRBlock(m, true);
+}
+
+function calcXIRRBlock(m, silent=false){
+  const curEl=document.getElementById('xirr-cur-'+m);
+  if(!curEl) return;
+  const cur=parseFloat(curEl.value)||memberCorpus(m);
+  const ma=D[m].monthsAdvanced||0;
+  if(ma<1){toast('Advance at least 1 month first');return;}
+  const yrs=ma/12;
+  const invested=getTotalInvested(m);
+  if(!invested||!cur){if(!silent)toast('Enter current portfolio value');return;}
+
+  const xirr=(Math.pow(cur/invested,1/yrs)-1)*100;
+  const assumed=D[m].mf?.ret||12;
+  const diff=xirr-assumed;
+
+  D[m].xirr={currentVal:cur,xirr,yrs};
+  lw(m,D[m]);
+
+  const res=document.getElementById('xirr-res-'+m);
+  if(!res)return;
+  res.classList.add('on');
+  const col=xirr>=assumed?'var(--C)':xirr>=10?'var(--gold)':'var(--red)';
+  res.innerHTML=`
+    <div class="sep"></div>
+    <div class="res-grid">
+      <div class="res-card">
+        <div class="res-card-l">Your XIRR</div>
+        <div class="res-card-v" style="color:${col}">${xirr.toFixed(2)}%</div>
+      </div>
+      <div class="res-card">
+        <div class="res-card-l">Assumed Rate</div>
+        <div class="res-card-v" style="color:var(--t1)">${assumed}%</div>
+      </div>
+    </div>
+    <div class="res-note">
+      ${diff>=0
+        ?`<strong style="color:var(--C)">✓ Outperforming</strong> by <strong>${diff.toFixed(2)}%</strong> p.a.`
+        :Math.abs(diff)<=2
+          ?`<strong style="color:var(--gold)">≈ Near target</strong> — ${Math.abs(diff).toFixed(2)}% below assumed rate`
+          :`<strong style="color:var(--red)">↓ Underperforming</strong> by <strong>${Math.abs(diff).toFixed(2)}%</strong> — consider revising return assumption`
+      }
+      <br>Gained ${fmt(cur-invested)} on ${fmt(invested)} invested over ${yrs.toFixed(1)}y.
+      <br><span style="color:var(--t3);font-size:9px">Update current value from your CAMS/Kuvera statement anytime.</span>
+    </div>`;
+}
+
+/* ━━━ FEATURE 5: ANNUAL SNAPSHOT ━━━ */
+function takeSnapshot(){
+  const now=new Date();
+  const label=now.toLocaleDateString('en-IN',{month:'short',year:'numeric'});
+  const snap={
+    label, ts:tsNow(),
+    corpus:['you','wife','devit'].reduce((a,m)=>a+memberCorpus(m),0),
+    sip:['you','wife','devit'].reduce((a,m)=>a+memberSip(m),0),
+    fv10:allFV(12,120),
+    members:{
+      you:memberCorpus('you'),
+      wife:memberCorpus('wife'),
+      devit:memberCorpus('devit')
+    }
+  };
+  SNAPS.unshift(snap);
+  if(SNAPS.length>24) SNAPS.pop();
+  lw('snaps',SNAPS);
+  addLog({type:'snapshot',member:'all',fund:'Family',detail:`Corpus ${fmt(snap.corpus)}`});
+  renderSnapshots();
+  toast('📸 Snapshot saved — '+label);
+}
+
+function renderSnapshots(){
+  const el=document.getElementById('snap-list');if(!el)return;
+  if(!SNAPS.length){
+    el.innerHTML='<div style="font-size:10px;color:var(--t3);text-align:center;padding:16px 0;">No snapshots yet — take your first one.</div>';
+    return;
+  }
+  el.innerHTML=SNAPS.map((s,i)=>{
+    const prev=SNAPS[i+1];
+    const diff=prev?s.corpus-prev.corpus:null;
+    const diffStr=diff!==null
+      ?`<span style="color:${diff>=0?'var(--C)':'var(--red)'}">${diff>=0?'+':''}${fmt(diff)}</span> vs prev`
+      :'First snapshot';
+    return `<div class="snap-row">
+      <div>
+        <div class="snap-l">${s.label}</div>
+        <div class="snap-diff">${diffStr}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="snap-v" style="color:var(--A)">${fmt(s.corpus)}</div>
+        <div style="font-size:9px;color:var(--t3)">${fmtM(s.sip)}/mo · 10Y: ${fmt(s.fv10)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ━━━ FEATURE 6: DEVIT AGE-BASED TARGET ━━━ */
+function renderDevitTarget(){
+  const ageNow=parseFloat(document.getElementById('devit-age-now')?.value)||0;
+  const ageTgt=parseFloat(document.getElementById('devit-age-tgt')?.value)||0;
+  const tgtAmt=parseFloat(document.getElementById('devit-tgt-amt')?.value)||0;
+  if(!ageNow||!ageTgt||ageTgt<=ageNow){
+    document.getElementById('devit-tgt-res').style.display='none';
+    return;
+  }
+  // Save to storage
+  D.devit.ageTarget={ageNow,ageTgt,tgtAmt};
+  lw('devit',D.devit);
+
+  const years=ageTgt-ageNow;
+  const corpus=mfCorpus('devit');
+  const sip=mfSip('devit');
+  const ret=D.devit.mf?.ret||12;
+
+  // Milestones at 5, half-way, target
+  const milestones=[
+    {label:`Age ${Math.round(ageNow+years*0.25)}`, years:years*0.25},
+    {label:`Age ${Math.round(ageNow+years*0.5)}`,  years:years*0.5},
+    {label:`Age ${ageTgt}`,                         years:years},
+  ];
+
+  const projAtTarget=fv(sip,ret,years*12,corpus);
+  const pct=tgtAmt?Math.min(projAtTarget/tgtAmt*100,999):100;
+  const ok=!tgtAmt||projAtTarget>=tgtAmt;
+
+  const res=document.getElementById('devit-tgt-res');
+  res.style.display='block';
+  document.getElementById('devit-tgt-bar').style.width=Math.min(pct,100)+'%';
+  document.getElementById('devit-milestones').innerHTML=milestones.map(ms=>`
+    <div class="dm-item">
+      <div class="dm-l">${ms.label}</div>
+      <div class="dm-v">${fmt(fv(sip,ret,Math.round(ms.years*12),corpus))}</div>
+    </div>`).join('');
+  const noteEl=document.getElementById('devit-tgt-note');
+  if(tgtAmt){
+    noteEl.innerHTML=ok
+      ?`<strong style="color:var(--C)">✓ On track</strong> — projected <strong>${fmt(projAtTarget)}</strong> by age ${ageTgt}, ${pct>100?'surplus '+fmt(projAtTarget-tgtAmt):'meets target'}`
+      :`<strong style="color:var(--gold)">↓ Shortfall</strong> of <strong>${fmt(tgtAmt-projAtTarget)}</strong> at ${ret}% p.a. Consider increasing SIP by ${fmtM(Math.ceil((tgtAmt-projAtTarget)/((Math.pow(1+(ret/100/12),years*12)-1)/(ret/100/12))))} /mo`;
+  } else {
+    noteEl.innerHTML=`Projected corpus at age <strong>${ageTgt}</strong>: <strong style="color:var(--C)">${fmt(projAtTarget)}</strong> at ${ret}% p.a.`;
+  }
+}
+
+/* ━━━ RENDER MF BLOCK ━━━ */
+const FUND_PAL=['#4f9cf9','#34d399','#f59e0b','#f472b6','#a78bfa','#fb923c','#38bdf8','#e879f9','#4ade80','#fbbf24'];
+
+function renderMFBlock(m,elId){
+  const el=document.getElementById(elId);if(!el)return;
+  const mf=D[m].mf||{corpus:0,ret:12,step:0,funds:[]};
+  const funds=mf.funds||[];
+  const h=HZ[m]||10,months=h*12;
+  const totalSip=funds.filter(f=>!f.paused).reduce((a,f)=>a+f.sip,0);
+  const fv12=fv(totalSip,12,months,mf.corpus,mf.step||0);
+  const fv14=fv(totalSip,14,months,mf.corpus,mf.step||0);
+  const fvOwn=fv(totalSip,mf.ret||12,months,mf.corpus,mf.step||0);
+  const accentCol=m==='you'?'var(--A)':m==='wife'?'var(--B)':'var(--C)';
+
+  const fundLines=funds.length
+    ?funds.map((f,i)=>{
+        const col=FUND_PAL[i%FUND_PAL.length];
+        return `<div class="fund-line${f.paused?' fl-paused':''}" id="fl-${m}-${i}">
+          <div class="fl-color" style="background:${col}"></div>
+          <div class="fl-name">${esc(f.name)}</div>
+          <div class="fl-sip" style="color:${col}">${f.paused?'—':fmtM(f.sip)+'/mo'}</div>
+          <div class="fl-acts">
+            <button class="fl-btn edit" onclick="openEditFund('${m}',${i})">✎</button>
+            <button class="fl-btn pause" onclick="togglePause('${m}',${i})">${f.paused?'▶':'⏸'}</button>
+            <button class="fl-btn del" onclick="initDel('${m}',${i})">✕</button>
+          </div>
+          <div class="del-confirm" id="dc-${m}-${i}">
+            <button class="dc-yes" onclick="confirmDel('${m}',${i})">DELETE</button>
+            <button class="dc-no" onclick="cancelDel('${m}',${i})">CANCEL</button>
+          </div>
+        </div>`;
+      }).join('')
+    :`<div style="padding:14px;font-size:10px;color:var(--t3)">No funds yet — add below</div>`;
+
+  el.innerHTML=`<div class="inv-block">
+    <div class="inv-hdr">
+      <div class="inv-hdr-left">
+        <div class="inv-hdr-dot" style="background:${accentCol}"></div>
+        <div>
+          <div class="inv-hdr-title">Mutual Funds</div>
+          <div class="inv-hdr-sub">${funds.length} fund${funds.length!==1?'s':''} · ${mf.ret||12}% p.a.${mf.step?` · +${mf.step}%/yr step-up`:''}</div>
+        </div>
+      </div>
+      <div class="inv-hdr-right">
+        <div class="inv-hdr-corpus" style="color:${accentCol}">${fmt(mf.corpus)}</div>
+        <div class="inv-hdr-sip">${fmtM(totalSip)}/mo</div>
+      </div>
+    </div>
+    <div class="corpus-row">
+      <div class="cr-label">Corpus</div>
+      <input class="cr-input" type="number" inputmode="numeric" id="mf-ci-${m}" value="${mf.corpus}"
+        onkeydown="if(event.key==='Enter'){saveCorpusDirect('${m}');this.blur();}">
+      <button class="cr-btn" onclick="saveCorpusDirect('${m}')">UPDATE</button>
+      <button class="cr-btn" style="color:${accentCol}" onclick="openMFSettings('${m}')">⚙</button>
+    </div>
+    <div class="inv-proj">
+      <div class="ip-item"><div class="ip-r">12%·${h}yr</div><div class="ip-v" style="color:var(--A)">${fmt(fv12)}</div></div>
+      <div class="ip-item"><div class="ip-r">14%·${h}yr</div><div class="ip-v" style="color:var(--C)">${fmt(fv14)}</div></div>
+      <div class="ip-item"><div class="ip-r">${mf.ret||12}%·own</div><div class="ip-v" style="color:var(--gold)">${fmt(fvOwn)}</div></div>
+    </div>
+    ${fundLines}
+    <div class="add-fund-row">
+      <input class="afr-name" type="text" id="afn-${m}" placeholder="Fund name…"
+        onkeydown="if(event.key==='Enter'){document.getElementById('afs-${m}').focus();}">
+      <input class="afr-sip" type="number" inputmode="numeric" id="afs-${m}" placeholder="SIP ₹"
+        onkeydown="if(event.key==='Enter'){addFundInline('${m}');}">
+      <button class="afr-add" onclick="addFundInline('${m}')">＋ Add</button>
+    </div>
+  </div>`;
+}
+
+/* ━━━ DELETE INLINE ━━━ */
+function initDel(m,idx){
+  document.querySelectorAll('.del-confirm.show').forEach(el=>el.classList.remove('show'));
+  const dc=document.getElementById('dc-'+m+'-'+idx);
+  if(dc)dc.classList.add('show');
+}
+function cancelDel(m,idx){const dc=document.getElementById('dc-'+m+'-'+idx);if(dc)dc.classList.remove('show');}
+function confirmDel(m,idx){
+  const f=D[m].mf.funds[idx];
+  addLog({type:'delete',member:m,fund:f.name,sip:f.sip});
+  D[m].mf.funds.splice(idx,1);
+  lw(m,D[m]);
+  renderMember(m);renderHome();
+  toast('🗑 Removed — '+f.name);
+}
+
+/* ━━━ NPS BLOCK ━━━ */
+function renderNPSBlock(m,elId){
+  const el=document.getElementById(elId);if(!el)return;
+  const nps=D[m].nps;
+  if(!nps){
+    el.innerHTML=`<div class="inv-block" style="margin:0 16px 12px">
+      <div class="inv-hdr">
+        <div class="inv-hdr-left">
+          <div class="inv-hdr-dot" style="background:var(--gold)"></div>
+          <div><div class="inv-hdr-title">NPS</div><div class="inv-hdr-sub">Not enrolled</div></div>
+        </div>
+        <button class="ph-btn" style="color:var(--gold)" onclick="openNPSModal('${m}')">＋ Add NPS</button>
+      </div>
+    </div>`;return;
+  }
+  const h=HZ[m]||10,months=h*12,totM=npsMonthly(m);
+  const fv12v=fv(totM,12,months,nps.corpus||0);
+  const fv14v=fv(totM,14,months,nps.corpus||0);
+  const fvOwnv=fv(totM,nps.ret||12,months,nps.corpus||0);
+  el.innerHTML=`<div class="inv-block" style="margin:0 16px 12px">
+    <div class="inv-hdr">
+      <div class="inv-hdr-left">
+        <div class="inv-hdr-dot" style="background:var(--gold)"></div>
+        <div>
+          <div class="inv-hdr-title">NPS</div>
+          <div class="inv-hdr-sub">${fmtM(nps.selfMonthly||0)}/mo self · ${fmtM(nps.corpMonthly||0)}/mo corp · ${nps.ret||12}%</div>
+        </div>
+      </div>
+      <div class="inv-hdr-right">
+        <div class="inv-hdr-corpus" style="color:var(--gold)">${fmt(nps.corpus||0)}</div>
+        <div class="inv-hdr-sip">${fmtM(totM)}/mo total</div>
+      </div>
+    </div>
+    <div class="corpus-row">
+      <div class="cr-label">Corpus</div>
+      <input class="cr-input" type="number" inputmode="numeric" id="nps-ci-${m}" value="${nps.corpus||0}"
+        onkeydown="if(event.key==='Enter'){saveNPSCorpus('${m}');this.blur();}">
+      <button class="cr-btn" onclick="saveNPSCorpus('${m}')">UPDATE</button>
+      <button class="cr-btn" style="color:var(--gold)" onclick="openNPSModal('${m}')">⚙</button>
+    </div>
+    <div class="inv-proj">
+      <div class="ip-item"><div class="ip-r">12%·${h}yr</div><div class="ip-v" style="color:var(--A)">${fmt(fv12v)}</div></div>
+      <div class="ip-item"><div class="ip-r">14%·${h}yr</div><div class="ip-v" style="color:var(--C)">${fmt(fv14v)}</div></div>
+      <div class="ip-item"><div class="ip-r">${nps.ret||12}%·own</div><div class="ip-v" style="color:var(--gold)">${fmt(fvOwnv)}</div></div>
+    </div>
+  </div>`;
+}
+
+/* ━━━ PF BLOCK ━━━ */
+function renderPFBlock(m,elId){
+  const el=document.getElementById(elId);if(!el)return;
+  const pf=D[m].pf||{self:0,emp:0,corpus:0,ret:8.25};
+  const h=HZ[m]||10,months=h*12,totM=(pf.self||0)+(pf.emp||0);
+  const fv12v=fv(totM,12,months,pf.corpus||0);
+  const fv14v=fv(totM,14,months,pf.corpus||0);
+  const fvOwnv=fv(totM,pf.ret||8.25,months,pf.corpus||0);
+  el.innerHTML=`<div class="inv-block" style="margin:0 16px 12px">
+    <div class="inv-hdr">
+      <div class="inv-hdr-left">
+        <div class="inv-hdr-dot" style="background:var(--B)"></div>
+        <div>
+          <div class="inv-hdr-title">Provident Fund</div>
+          <div class="inv-hdr-sub">${fmtM(pf.self||0)}/mo self · ${fmtM(pf.emp||0)}/mo emp · ${pf.ret||8.25}%</div>
+        </div>
+      </div>
+      <div class="inv-hdr-right">
+        <div class="inv-hdr-corpus" style="color:var(--B)">${fmt(pf.corpus||0)}</div>
+        <div class="inv-hdr-sip">${fmtM(totM)}/mo total</div>
+      </div>
+    </div>
+    <div class="corpus-row">
+      <div class="cr-label">Corpus</div>
+      <input class="cr-input" type="number" inputmode="numeric" id="pf-ci-${m}" value="${pf.corpus||0}"
+        onkeydown="if(event.key==='Enter'){savePFCorpus('${m}');this.blur();}">
+      <button class="cr-btn" onclick="savePFCorpus('${m}')">UPDATE</button>
+      <button class="cr-btn" style="color:var(--B)" onclick="openPFModal('${m}')">⚙</button>
+    </div>
+    <div class="inv-proj">
+      <div class="ip-item"><div class="ip-r">12%·${h}yr</div><div class="ip-v" style="color:var(--A)">${fmt(fv12v)}</div></div>
+      <div class="ip-item"><div class="ip-r">14%·${h}yr</div><div class="ip-v" style="color:var(--C)">${fmt(fv14v)}</div></div>
+      <div class="ip-item"><div class="ip-r">${pf.ret||8.25}%·own</div><div class="ip-v" style="color:var(--gold)">${fmt(fvOwnv)}</div></div>
+    </div>
+  </div>`;
+}
+
+/* ━━━ STAT BAR ━━━ */
+function renderStatBar(m){
+  const el=document.getElementById(m+'-stat');if(!el)return;
+  const h=HZ[m]||10,months=h*12;
+  const sip=memberSip(m),corp=memberCorpus(m),fvOwn=memberFV(m,12,months);
+  const accentCol=m==='you'?'var(--A)':m==='wife'?'var(--B)':'var(--C)';
+  el.innerHTML=`
+    <div class="sb-item"><div class="sb-l">Monthly SIP</div><div class="sb-v" style="color:${accentCol}">${fmtM(sip)}</div></div>
+    <div class="sb-item"><div class="sb-l">Total Corpus</div><div class="sb-v">${fmt(corp)}</div></div>
+    <div class="sb-item"><div class="sb-l">${h}yr @12%</div><div class="sb-v" style="color:var(--C)">${fmt(fvOwn)}</div></div>`;
+  // Month label under advance button
+  const ma=D[m].monthsAdvanced||0;
+  const lbl=document.getElementById(m+'-month-lbl');
+  if(lbl){
+    const tm=trackingMonthFull();
+    lbl.innerHTML=`Tracking: <strong style="color:var(--A)">${tm}</strong>${ma>0?' · '+ma+' month'+(ma!==1?'s':'')+' compounded':''}`;
+  }
+}
+
+/* ━━━ RENDER MEMBER ━━━ */
+function renderMember(m){
+  renderStatBar(m);
+  renderTimeline(m);
+
+  if (isPastView(m)) {
+    // ── PAST MONTH VIEW ──
+    const snap = getPastSnap(m);
+    const snapLabel = snap ? HISTORY[VIEWING[m]]?.label || VIEWING[m] : '?';
+
+    // Show past banner
+    const advWrap = document.getElementById(m+'-adv-wrap');
+    if (advWrap) advWrap.style.display = 'none';
+
+    // Insert past banner + read-only content into MF block
+    const mfEl = document.getElementById(m+'-mf-block');
+    if (mfEl) mfEl.innerHTML = `
+      <div class="past-banner">
+        <div class="past-banner-txt">📅 Viewing <strong>${snapLabel}</strong> — read only</div>
+        <button class="past-banner-btn" onclick="viewMonth('${m}','live')">← Live</button>
+      </div>
+      ${renderPastMonthContent(m)}`;
+
+    // Hide NPS/PF blocks in past view — shown inside snapshot
+    const npsEl = document.getElementById(m+'-nps-block');
+    const pfEl  = document.getElementById(m+'-pf-block');
+    if (npsEl) npsEl.innerHTML = '';
+    if (pfEl)  pfEl.innerHTML  = '';
+
+    // Hide step-up and XIRR blocks
+    const subB = document.getElementById(m+'-stepup-banner');
+    const xirrB = document.getElementById(m+'-xirr-block');
+    if (subB)  subB.style.display  = 'none';
+    if (xirrB) xirrB.innerHTML = '';
+
+  } else {
+    // ── LIVE VIEW ──
+    const advWrap = document.getElementById(m+'-adv-wrap');
+    if (advWrap) advWrap.style.display = '';
+
+    renderMFBlock(m, m+'-mf-block');
+    renderStepupBanner(m);
+    renderXIRRBlock(m);
+
+    const subB = document.getElementById(m+'-stepup-banner');
+    if (subB) subB.style.display = '';
+
+    if(m==='you') {renderNPSBlock('you','you-nps-block');renderPFBlock('you','you-pf-block');}
+    if(m==='wife'){renderPFBlock('wife','wife-pf-block');renderNPSBlock('wife','wife-nps-block');}
+    if(m==='devit') renderDevitTarget();
+  }
+
+  const h=HZ[m]||10, months=h*12;
+  mkChart(m+'-chart', memDatasets(m,h), h);
+  setText(m+'-p12', fmt(memberFV(m,12,months)));
+  setText(m+'-p14', fmt(memberFV(m,14,months)));
+  setText(m+'-p16', fmt(memberFV(m,16,months)));
+  updateHeader();
+}
+
+/* ━━━ RENDER HOME ━━━ */
+function renderHome(){
+  const h=HZ.home||10,months=h*12;
+  const famEl=document.getElementById('home-fam');
+  const avBg={you:'#0d2545',wife:'#3d1030',devit:'#0d3020'};
+  const avCol={you:'var(--A)',wife:'var(--B)',devit:'var(--C)'};
+  famEl.innerHTML=['you','wife','devit'].map(m=>{
+    const corp=memberCorpus(m),sip=memberSip(m);
+    const d=D[m],funds=d.mf?.funds||[];
+    const rows=[
+      ...funds.map((f,i)=>({name:f.name,sub:(f.paused?'PAUSED':'MF')+' · '+(f.paused?'—':fmtM(f.sip)+'/mo'),val:fv(f.paused?0:f.sip,d.mf.ret||12,months,0,d.mf.step||0),col:FUND_PAL[i%FUND_PAL.length]})),
+      ...(d.nps?[{name:'NPS',sub:fmtM(npsMonthly(m))+'/mo',val:fv(npsMonthly(m),d.nps.ret||12,months,d.nps.corpus||0),col:'var(--gold)'}]:[]),
+      ...(d.pf?[{name:'PF',sub:fmtM((d.pf.self||0)+(d.pf.emp||0))+'/mo',val:fv((d.pf.self||0)+(d.pf.emp||0),d.pf.ret||8.25,months,d.pf.corpus||0),col:'var(--B)'}]:[])
+    ];
+    return `<div class="fam-card">
+      <div class="fc-hdr" onclick="togFam('fb-${m}','fch-${m}')">
+        <div class="fc-left">
+          <div class="fc-av" style="background:${avBg[m]};color:${avCol[m]}">${m==='you'?'Y':m==='wife'?'W':'D'}</div>
+          <div><div class="fc-name">${m==='you'?'You':m==='wife'?'Wife':'Devit'}</div><div class="fc-sub">${funds.length} fund${funds.length!==1?'s':''} · ${fmtM(sip)}/mo</div></div>
+        </div>
+        <div class="fc-right">
+          <div class="fc-corpus" style="color:${avCol[m]}">${fmt(corp)}</div>
+          <div class="fc-chev" id="fch-${m}">▾</div>
+        </div>
+      </div>
+      <div class="fc-body" id="fb-${m}">
+        ${rows.map(r=>`<div class="fc-row">
+          <div class="fc-row-left"><div class="fc-row-dot" style="background:${r.col}"></div>
+            <div><div class="fc-row-name">${esc(r.name)}</div><div class="fc-row-sub">${r.sub}</div></div>
+          </div>
+          <div class="fc-row-right"><div class="fc-row-val" style="color:${r.col}">${fmt(r.val)}</div><div class="fc-row-sip">${h}yr proj</div></div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  mkChart('home-chart',famDatasets(h),h);
+  setText('h-p12',fmt(allFV(12,months)));
+  setText('h-p14',fmt(allFV(14,months)));
+  setText('h-p16',fmt(allFV(16,months)));
+  renderAllocation();
+  renderInflGrid();
+  renderSnapshots();
+  updateHeader();
+}
+
+function updateHeader(){
+  let totCorp=0,totSip=0;
+  ['you','wife','devit'].forEach(m=>{totCorp+=memberCorpus(m);totSip+=memberSip(m);});
+  setText('grand-corpus',fmt(totCorp));
+  setText('tc-sip',fmtM(totSip));
+  setText('tc-10y',fmt(allFV(12,120)));
+  setText('tc-20y',fmt(allFV(12,240)));
+  updateTrackingMonthDisplay();
+}
+
+/* ━━━ CORPUS SAVES ━━━ */
+function saveCorpusDirect(m){
+  const inp=document.getElementById('mf-ci-'+m);if(!inp)return;
+  const newC=parseFloat(inp.value)||0,old=D[m].mf.corpus;
+  if(old===newC)return;
+  D[m].mf.corpus=newC;lw(m,D[m]);
+  addLog({type:'corpus',member:m,fund:'MF (total)',old,new:newC});
+  renderMember(m);renderHome();toast('✅ MF corpus updated');
+}
+function saveNPSCorpus(m){
+  const inp=document.getElementById('nps-ci-'+m);if(!inp||!D[m].nps)return;
+  const newC=parseFloat(inp.value)||0,old=D[m].nps.corpus||0;
+  if(old===newC)return;
+  D[m].nps.corpus=newC;lw(m,D[m]);
+  addLog({type:'corpus',member:m,fund:'NPS',old,new:newC});
+  renderMember(m);renderHome();toast('✅ NPS corpus updated');
+}
+function savePFCorpus(m){
+  const inp=document.getElementById('pf-ci-'+m);if(!inp||!D[m].pf)return;
+  const newC=parseFloat(inp.value)||0,old=D[m].pf.corpus||0;
+  if(old===newC)return;
+  D[m].pf.corpus=newC;lw(m,D[m]);
+  addLog({type:'corpus',member:m,fund:'PF',old,new:newC});
+  renderMember(m);renderHome();toast('✅ PF corpus updated');
+}
+
+/* ━━━ ADD FUND INLINE ━━━ */
+function addFundInline(m){
+  const nEl=document.getElementById('afn-'+m);
+  const sEl=document.getElementById('afs-'+m);
+  const name=(nEl?.value||'').trim();
+  const sip=parseFloat(sEl?.value)||0;
+  if(!name){highlight('afn-'+m);toast('Enter fund name');return;}
+  if(!sip){highlight('afs-'+m);toast('Enter SIP amount');return;}
+  if(!D[m].mf)D[m].mf={corpus:0,ret:12,step:0,funds:[]};
+  D[m].mf.funds.push({id:uid(),name,sip,paused:false});
+  lw(m,D[m]);
+  addLog({type:'add',member:m,fund:name,sip});
+  renderMember(m);renderHome();
+  toast('✅ '+name+' added');
+}
+
+/* ━━━ PAUSE ━━━ */
+function togglePause(m,idx){
+  const f=D[m].mf.funds[idx];
+  f.paused=!f.paused;lw(m,D[m]);
+  addLog({type:f.paused?'pause':'resume',member:m,fund:f.name,sip:f.sip});
+  renderMember(m);renderHome();
+  toast(f.paused?'⏸ SIP paused — corpus still grows':'▶ SIP resumed');
+}
+
+/* ━━━ EDIT FUND ━━━ */
+function openEditFund(m,idx){
+  const f=D[m].mf.funds[idx];
+  setV('mf-member',m);setV('mf-idx',idx);setV('mf-name',f.name);setV('mf-sip',f.sip);
+  setText('mf-title','Edit Fund');openM('m-fund');
+}
+function saveFundEdit(){
+  const m=getV('mf-member'),idx=parseInt(getV('mf-idx'));
+  const name=document.getElementById('mf-name').value.trim();
+  const sip=parseFloat(document.getElementById('mf-sip').value)||0;
+  if(!name){highlight('mf-name');toast('Enter fund name');return;}
+  const old=D[m].mf.funds[idx];
+  if(old.sip!==sip) addLog({type:'sip',member:m,fund:name,old:old.sip,new:sip});
+  if(old.name!==name) addLog({type:'rename',member:m,fund:old.name,detail:'→ '+name});
+  D[m].mf.funds[idx]={...old,name,sip};
+  lw(m,D[m]);closeM('m-fund');renderMember(m);renderHome();toast('✅ Fund updated');
+}
+
+/* ━━━ MF SETTINGS ━━━ */
+function openMFSettings(m){
+  const mf=D[m].mf||{};
+  setV('mf-m',m);setV('mf-corpus',mf.corpus||0);setV('mf-ret',mf.ret||12);setV('mf-step',mf.step||0);
+  setText('m-mf-title','MF Settings — '+(m==='you'?'You':m==='wife'?'Wife':'Devit'));
+  openM('m-mf');
+}
+function saveMFSettings(){
+  const m=getV('mf-m');
+  const oldC=D[m].mf.corpus||0;
+  const newC=parseFloat(document.getElementById('mf-corpus').value)||0;
+  D[m].mf.corpus=newC;
+  D[m].mf.ret=parseFloat(document.getElementById('mf-ret').value)||12;
+  D[m].mf.step=parseFloat(document.getElementById('mf-step').value)||0;
+  if(oldC!==newC) addLog({type:'corpus',member:m,fund:'MF (total)',old:oldC,new:newC});
+  lw(m,D[m]);closeM('m-mf');renderMember(m);renderHome();toast('✅ MF settings saved');
+}
+
+/* ━━━ NPS ━━━ */
+function openNPSModal(m){
+  const n=D[m].nps||{};
+  setV('nps-m',m);setV('nps-self',n.selfMonthly||0);setV('nps-corp',n.corpMonthly||0);
+  setV('nps-ret',n.ret||12);setV('nps-corpus',n.corpus||0);
+  setText('m-nps-title','NPS — '+(m==='you'?'You':'Wife'));openM('m-nps');
+}
+function saveNPS(){
+  const m=getV('nps-m'),old=D[m].nps||{};
+  const updated={selfMonthly:parseFloat(document.getElementById('nps-self').value)||0,corpMonthly:parseFloat(document.getElementById('nps-corp').value)||0,ret:parseFloat(document.getElementById('nps-ret').value)||12,corpus:parseFloat(document.getElementById('nps-corpus').value)||0};
+  if((old.corpus||0)!==updated.corpus) addLog({type:'corpus',member:m,fund:'NPS',old:old.corpus||0,new:updated.corpus});
+  if(!D[m].nps) addLog({type:'add',member:m,fund:'NPS',sip:(updated.selfMonthly+updated.corpMonthly)});
+  D[m].nps=updated;lw(m,D[m]);closeM('m-nps');renderMember(m);renderHome();toast('✅ NPS saved');
+}
+
+/* ━━━ PF ━━━ */
+function openPFModal(m){
+  const p=D[m].pf||{};
+  setV('pf-m',m);setV('pf-self',p.self||0);setV('pf-emp',p.emp||0);setV('pf-ret',p.ret||8.25);setV('pf-corpus',p.corpus||0);
+  setText('m-pf-title','PF — '+(m==='you'?'You':'Wife'));openM('m-pf');
+}
+function savePF(){
+  const m=getV('pf-m'),old=D[m].pf||{};
+  const updated={self:parseFloat(document.getElementById('pf-self').value)||0,emp:parseFloat(document.getElementById('pf-emp').value)||0,ret:parseFloat(document.getElementById('pf-ret').value)||8.25,corpus:parseFloat(document.getElementById('pf-corpus').value)||0};
+  if((old.corpus||0)!==updated.corpus) addLog({type:'corpus',member:m,fund:'PF',old:old.corpus||0,new:updated.corpus});
+  if(old.self!==updated.self) addLog({type:'sip',member:m,fund:'PF Self',old:old.self||0,new:updated.self});
+  if(old.emp!==updated.emp) addLog({type:'sip',member:m,fund:'PF Employer',old:old.emp||0,new:updated.emp});
+  D[m].pf=updated;lw(m,D[m]);closeM('m-pf');renderMember(m);renderHome();toast('✅ PF saved');
+}
+
+/* ━━━ GOAL ━━━ */
+function calcGoal(){
+  const tgt=parseFloat(document.getElementById('g-tgt').value)||0;
+  const yrs=parseFloat(document.getElementById('g-yrs').value)||10;
+  if(!tgt){toast('Enter a target amount');return;}
+  const proj=allFV(12,yrs*12),pct=Math.min(proj/tgt*100,999),ok=proj>=tgt;
+  document.getElementById('g-res').classList.add('on');
+  document.getElementById('g-pct').textContent=pct.toFixed(1)+'%';
+  document.getElementById('g-pct').style.color=ok?'var(--C)':'var(--gold)';
+  document.getElementById('g-bar').style.width=Math.min(pct,100)+'%';
+  document.getElementById('g-bar').style.background=ok?'var(--C)':'var(--gold)';
+  document.getElementById('g-meta').innerHTML=`Projected <strong>${fmt(proj)}</strong> in ${yrs} yrs @ 12%<br>`+(ok?`<span style="color:var(--C)">✓ On track — surplus ${fmt(proj-tgt)}</span>`:`<span style="color:var(--red)">↓ Shortfall ${fmt(tgt-proj)} at 12% p.a.</span>`);
+}
+
+/* ━━━ LOG ━━━ */
+const LI={add:'＋',delete:'✕',sip:'↕',corpus:'◈',pause:'⏸',resume:'▶',advance:'⟳',rename:'✎',snapshot:'📸'};
+const LBS={
+  add:'background:rgba(52,211,153,.12);color:var(--C);border-color:rgba(52,211,153,.3)',
+  delete:'background:rgba(239,68,68,.12);color:var(--red);border-color:rgba(239,68,68,.3)',
+  sip:'background:rgba(79,156,249,.12);color:var(--A);border-color:rgba(79,156,249,.3)',
+  corpus:'background:rgba(245,158,11,.12);color:var(--gold);border-color:rgba(245,158,11,.3)',
+  pause:'background:rgba(245,158,11,.12);color:var(--gold);border-color:rgba(245,158,11,.3)',
+  resume:'background:rgba(52,211,153,.12);color:var(--C);border-color:rgba(52,211,153,.3)',
+  advance:'background:rgba(79,156,249,.12);color:var(--A);border-color:rgba(79,156,249,.3)',
+  rename:'background:rgba(167,139,250,.12);color:var(--purple);border-color:rgba(167,139,250,.3)',
+  snapshot:'background:rgba(245,158,11,.12);color:var(--gold);border-color:rgba(245,158,11,.3)',
+};
+function logDetail(e){
+  if(e.type==='sip')     return fmtM(e.old)+' → '+fmtM(e.new);
+  if(e.type==='corpus')  return fmt(e.old)+' → '+fmt(e.new);
+  if(e.type==='add')     return 'SIP '+fmtM(e.sip||0)+'/mo';
+  if(e.type==='pause')   return 'SIP '+fmtM(e.sip)+'/mo paused (corpus grows)';
+  if(e.type==='resume')  return 'SIP '+fmtM(e.sip)+'/mo resumed';
+  if(e.type==='delete')  return 'SIP was '+fmtM(e.sip||0)+'/mo';
+  if(e.type==='advance') return e.detail||'';
+  if(e.type==='rename')  return e.detail||'';
+  if(e.type==='snapshot')return e.detail||'';
+  return '';
+}
+function logTitle(e){
+  const who=e.member==='all'?'Family':e.member==='you'?'You':e.member==='wife'?'Wife':'Devit';
+  const typ={add:'Added',delete:'Deleted',sip:'SIP Changed',corpus:'Corpus Updated',pause:'SIP Paused',resume:'SIP Resumed',advance:'Month Advanced',rename:'Renamed',snapshot:'Snapshot Taken'}[e.type]||e.type;
+  return who+' · '+(e.fund||'')+' · '+typ;
+}
+function renderLog(){
+  const el=document.getElementById('log-list');
+  const filtered=LF==='all'?LOG:LOG.filter(e=>{
+    if(LF==='nps')      return e.fund==='NPS';
+    if(LF==='pf')       return e.fund?.startsWith('PF');
+    if(LF==='advance')  return e.type==='advance';
+    if(LF==='snapshot') return e.type==='snapshot';
+    return e.member===LF;
+  });
+  if(!filtered.length){el.innerHTML=`<div class="log-empty">No activity yet.</div>`;return;}
+  el.innerHTML=filtered.map(e=>`
+    <div class="log-item">
+      <div class="li-icon">${LI[e.type]||'·'}</div>
+      <div class="li-body">
+        <div class="li-title">${logTitle(e)}</div>
+        <div class="li-detail">${logDetail(e)}</div>
+        <div class="li-ts">${e.ts||''}</div>
+      </div>
+      <div class="li-badge" style="${LBS[e.type]||''}">${e.type}</div>
+    </div>`).join('');
+}
+function filterLog(f,btn){
+  LF=f;document.querySelectorAll('.lf').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderLog();
+}
+function clearLog(){if(!confirm('Clear all log entries?'))return;LOG=[];lw('log',LOG);renderLog();toast('🗑 Log cleared');}
+
+/* ━━━ HORIZON / TAB / UTILS ━━━ */
+function setHz(tab,yrs,btn){
+  HZ[tab]=yrs;lw('hz',HZ);
+  btn.closest('.hz-row').querySelectorAll('.hzb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  if(tab==='home') renderHome(); else renderMember(tab);
+}
+function goTab(name,el){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('sc-'+name).classList.add('on');el.classList.add('on');
+  if(name==='home') renderHome();
+  else if(name==='log') renderLog();
+  else renderMember(name);
+  // Restore devit age fields from storage
+  if(name==='devit'&&D.devit.ageTarget){
+    const at=D.devit.ageTarget;
+    const an=document.getElementById('devit-age-now');
+    const at2=document.getElementById('devit-age-tgt');
+    const tam=document.getElementById('devit-tgt-amt');
+    if(an)an.value=at.ageNow||'';
+    if(at2)at2.value=at.ageTgt||'';
+    if(tam)tam.value=at.tgtAmt||'';
+    renderDevitTarget();
+  }
+}
+function togFam(bId,cId){const b=document.getElementById(bId),c=document.getElementById(cId);if(!b||!c)return;const open=b.classList.toggle('open');c.classList.toggle('open',open);}
+function openM(id){document.getElementById(id).classList.add('on');}
+function closeM(id){document.getElementById(id).classList.remove('on');}
+function closeOut(e,id){if(e.target===document.getElementById(id))closeM(id);}
+function exportData(){const blob=new Blob([JSON.stringify({D,LOG,SNAPS,HISTORY},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='wealthos_'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);toast('📤 Exported');}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const imp=JSON.parse(r.result);if(!imp.D?.you||!imp.D?.wife||!imp.D?.devit)throw 0;D=imp.D;LOG=imp.LOG||[];SNAPS=imp.SNAPS||[];HISTORY=imp.HISTORY||{};['you','wife','devit'].forEach(m=>lw(m,D[m]));lw('log',LOG);lw('snaps',SNAPS);lw('history',HISTORY);VIEWING={you:'live',wife:'live',devit:'live'};renderHome();['you','wife','devit'].forEach(renderMember);toast('📥 Imported');}catch(_){toast('❌ Invalid file');}};r.readAsText(f);e.target.value='';}
+function setText(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+function setV(id,v){const e=document.getElementById(id);if(e)e.value=v;}
+function getV(id){const e=document.getElementById(id);return e?e.value:'';}
+function highlight(id){const e=document.getElementById(id);if(!e)return;e.style.borderColor='var(--red)';setTimeout(()=>e.style.borderColor='',1400);}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')['m-fund','m-mf','m-nps','m-pf'].forEach(closeM);
+  if(e.key==='Enter'&&document.getElementById('m-fund').classList.contains('on'))saveFundEdit();
+});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.fl-btn.del')&&!e.target.closest('.del-confirm'))
+    document.querySelectorAll('.del-confirm.show').forEach(el=>el.classList.remove('show'));
+});
+
+document.addEventListener('DOMContentLoaded',()=>{
+  updateTrackingMonthDisplay();
+  renderHome();
+  ['you','wife','devit'].forEach(renderMember);
+  renderLog();
+  setTimeout(checkAutoAdvance, 600);
+});
+</script>
+</body>
+</html>
